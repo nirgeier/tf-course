@@ -1,29 +1,23 @@
-# Guided Lab: Kubernetes Provider
+# Guided Lab: terraform graph
 
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
-  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Labs/09-Getting-Started-Kubernetes>
+  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Labs/01.CLI/01.12-graph>
   - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
 ## Scope
-  - Preface
-  - Getting started
-  - Terraform module
-  - Your first Terraform module
-  - 01. Add provider
-  - 02. Add namespace
-  - 03. Execute terraform
+  - Generate the graph
+  - Read the graph
+  - Why graphs matter
+  - Cleanup
 
 ## Exercises
-1. Work through "Preface" from the lesson and run it in your lab environment.
-2. Work through "Getting started" from the lesson and run it in your lab environment.
-3. Work through "Terraform module" from the lesson and run it in your lab environment.
-4. Work through "Your first Terraform module" from the lesson and run it in your lab environment.
-5. Work through "01. Add provider" from the lesson and run it in your lab environment.
-6. Work through "02. Add namespace" from the lesson and run it in your lab environment.
-7. Work through "03. Execute terraform" from the lesson and run it in your lab environment.
-8. Change one parameter in each step and predict the outcome before running it.
-9. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
+1. Work through "Generate the graph" from the lesson and run it in your lab environment.
+2. Work through "Read the graph" from the lesson and run it in your lab environment.
+3. Work through "Why graphs matter" from the lesson and run it in your lab environment.
+4. Work through "Cleanup" from the lesson and run it in your lab environment.
+5. Change one parameter in each step and predict the outcome before running it.
+6. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
 Finish with every documented step of the lab working in your environment.

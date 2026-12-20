@@ -1,127 +1,84 @@
-This lab covers **state backends**: moving `terraform.tfstate` out of your
-laptop and into a shared, locked, encrypted remote store (S3 + DynamoDB),
-and reading another stack's state with `terraform_remote_state`.
+## Terraform docs - `terraform state mv`, `rm` and `replace-provider`
 
----
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/state](https://developer.hashicorp.com/terraform/cli/commands/state)
 
-## 01. Why remote state?
+#### Notes
 
-- By default Terraform stores state in a local `terraform.tfstate` file.
-- Local state breaks teams: no sharing, no locking, easy to lose.
-- A **backend** defines where state lives and how operations are executed.
-- Remote backends add **state locking** so two runs can't corrupt state, and
-  **encryption** so secrets in state are protected at rest.
+- The `terraform state` subcommands manipulate the state file directly - they change what Terraform **tracks**, never the real infrastructure.
 
-Backends supported by Terraform include **S3 + DynamoDB** (AWS), **Azure
-Storage**, **GCS** (GCP), **Terraform Cloud** and **Consul**.
-
----
-
-## 02. Bootstrap the state bucket first
-
-State cannot store its own backend - so the S3 bucket and lock table are
-created first, in a tiny bootstrap configuration
-(`labs/s3-backend/`):
-
-```hcl
-### Step 01 - Create the bucket
-resource "aws_s3_bucket" "terraform-state" {
-  bucket = "terraform-state-nirg1"
-  acl    = "private"
-
-  # Enable versioning so we can see the full revision history of
-  # our state files
-  versioning {
-    enabled = true
-  }
-
-  # Enable server-side encryption by default
-  server_side_encryption_configuration {
-    rule {
-      apply_server_side_encryption_by_default {
-        sse_algorithm = "aws:kms"
-      }
-    }
-  }
-}
-```
-
-> **Warning**
-> State files can contain secrets in plaintext. Always use a private,
-> encrypted, versioned bucket - and never commit `terraform.tfstate` to Git.
-
----
-
-## 03. Switch the configuration to the S3 backend
-
-With the bucket in place, declare it as the backend
-(`labs/remote-state/backend.tf`):
-
-```hcl
-terraform {
-  required_version = ">= 0.11.0"
-  backend "s3" {
-    bucket         = "backup-state-terraform"
-    key            = "terraform/test"
-    region         = "us-east-1"
-    dynamodb_table = "backend-test"
-  }
-}
-```
-
-- `key` - the path of the state object inside the bucket (one per stack).
-- `dynamodb_table` - the lock table; Terraform grabs a lock while planning
-  or applying and releases it afterwards.
-
-Migrate an existing local state to the new backend:
+## 01. `state mv` - rename or relocate a resource
 
 ```sh
-terraform init            # detects backend change
-terraform init -migrate-state   # copy local state into S3
-terraform state list      # same resources, new home
+terraform state list
+
+terraform state mv kubernetes_namespace.codewizard kubernetes_namespace.demo
+terraform state mv module.old.module.new        # whole modules can move too
 ```
 
----
+- Use it when you refactor addresses in `.tf` files - without `mv`, Terraform would plan a destroy + create.
+- Terraform 1.1+ has a declarative equivalent, the `moved` block:
 
-## 04. Consume another stack's state
-
-Stacks communicate through outputs, not through copy-paste. The sample
-(`labs/remote-state/aws-remote-state-example.tf`) reads the bootstrap stack's
-state:
-
-```hcl
-data "terraform_remote_state" "backend" {
-  backend = "s3"
-  config = {
-    bucket = "backup-state-terraform"
-    key    = "terraform/test"
-    region = "us-east-1"
+  ```hcl
+  moved {
+    from = kubernetes_namespace.codewizard
+    to   = kubernetes_namespace.demo
   }
-}
+  ```
 
-output "remote_bucket_arn" {
-  value = data.terraform_remote_state.backend.outputs.bucket_arn
-}
-```
+- Prefer `moved`: it is reviewable code that runs on everyone's next plan, not a one-off command in someone's shell history.
 
-This is the standard way to wire a VPC stack into an app stack without
-duplicating values.
-
----
-
-## 05. Backend best practices
-
-- Always use remote state in teams; enable locking.
-- Keep the state bucket versioned and encrypted.
-- One state per stack; share only through outputs.
-- Never edit state by hand - use `terraform state` commands instead.
-- Back up state (versioning covers this on S3).
-
----
-
-## 06. Cleanup
+## 02. `state rm` - stop tracking, keep running
 
 ```sh
-terraform destroy -auto-approve
-
+terraform state rm kubernetes_namespace.codewizard
 ```
+
+- Removes the resource from state - Terraform will no longer manage or destroy it. The real resource keeps running.
+- Typical uses: handing a resource to another stack, or detaching before re-importing it under a new address.
+- There is also a declarative `removed` block for planning the detach in code:
+
+  ```hcl
+  removed {
+    from    = kubernetes_namespace.codewizard
+    provider = kubernetes
+  }
+  ```
+
+## 03. `state replace-provider` - re-point to a new provider
+
+```sh
+# after moving from hashicorp/aws to a company mirror
+terraform state replace-provider hashicorp/aws mycorp/aws
+```
+
+- Rewrites provider references in state - required when a provider changes its source name, otherwise every resource looks like a destroy/create.
+
+## 04. `state pull` / `state push` - move state between backends
+
+```sh
+terraform state pull > backup.tfstate    # download from remote backend
+terraform state push new-backend.tfstate # upload (rare, dangerous - use migrate)
+```
+
+- `pull` is a safe backup/inspection tool. `push` can overwrite remote state - prefer the backend's `terraform init -migrate-state` for moving between backends.
+
+  | Command                       | Description                                   |
+  | ----------------------------- | --------------------------------------------- |
+  | `state list`                  | list addresses in state                       |
+  | `state mv SRC DST`            | rename / relocate an address                  |
+  | `state rm ADDR`               | detach a resource (it keeps running)           |
+  | `state show ADDR`             | dump one resource's attributes                 |
+  | `state replace-provider A B`  | re-point state at a new provider source        |
+  | `state pull` / `state push`   | download / upload state (push with caution)    |
+
+## 05. Golden rules
+
+- Back up first: `terraform state pull > backup-$(date +%F).tfstate`.
+- After any state surgery, run `terraform plan` - it must show **no changes**.
+- Remember the declarative twins: `moved`, `removed` and `import` blocks do all of this as reviewable code.
+
+## 06. Hands-On
+
+1. Apply the lab config, then `terraform state mv` a resource to a new address (edit the `.tf` accordingly) and confirm the plan is clean.
+2. `terraform state rm` a resource and verify `terraform plan` no longer mentions it.
+3. Pull a state backup, and re-import or re-`mv` the resource back.

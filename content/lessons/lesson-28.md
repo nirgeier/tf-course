@@ -1,161 +1,150 @@
-Packer is HashiCorp's machine-image builder - the sibling of Terraform for
-the other half of "build once, deploy many": Terraform creates the
-infrastructure, Packer bakes the image that infrastructure runs (a Docker
-image, an AWS AMI, a VM image). Instead of configuring a server after it
-boots, you build an immutable artifact once and stamp out identical copies.
+## Terraform docs - data sources
 
-Packer uses the same HCL2 language as Terraform (`*.pkr.hcl` templates), and
-the commands line up one to one:
+Docs: [https://developer.hashicorp.com/terraform/language/data-sources](https://developer.hashicorp.com/terraform/language/data-sources)
 
-| Terraform            | Packer            |
-| -------------------- | ----------------- |
-| `terraform init`     | `packer init`     |
-| `terraform fmt`      | `packer fmt`      |
-| `terraform validate` | `packer validate` |
-| `terraform apply`    | `packer build`    |
+#### Notes
 
-Install it first (the labs assume the HashiCorp tap):
+- A **data source** lets Terraform fetch information from a provider (or another part of your stack) *without managing it* - the resource stays where it is, Terraform just reads it.
+- Data sources answer questions like "which is the latest Ubuntu AMI?", "what is the ID of the VPC that already exists?", "what endpoint did the other stack export?".
 
-```sh
-brew tap hashicorp/tap
-brew install hashicorp/tap/packer
-
-```
-
-Every template in this lab has the same three blocks:
-
-- `packer { required_plugins { ... } }` - the plugins to install, like `required_providers`.
-- `source "<builder>" "<name>" { ... }` - what to build. These labs use the `docker` builder.
-- `build { sources = [...] }` - what to run, plus optional post-processors.
-
-## 01. Basic: build an alpine Docker image
-
-From `labs/11-Packer/01-Basic/packer_tutorial/docker-alpine.pkr.hcl`:
+## 01. Anatomy of a data block
 
 ```hcl
-packer {
-  required_plugins {
-    docker = {
-      version = ">= 0.0.7"
-      source  = "github.com/hashicorp/docker"
-    }
+data "aws_ami" "ubuntu" {          # data "<provider>_<type>" "<label>"
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+  owners = ["099720109477"]       # Canonical's AWS account
+}
+
+resource "aws_instance" "web" {
+  ami           = data.aws_ami.ubuntu.id    # reference: data.<type>.<label>.<attr>
+  instance_type = "t3.micro"
+}
+```
+
+- The reference form is always `data.<TYPE>.<LABEL>.<ATTRIBUTE>` - the label is *your* name for the block, not the provider's.
+- A data block never creates, changes or destroys anything: `terraform plan` shows it as "read", never as "+ create".
+
+## 02. Meta-arguments: count, for_each, depends_on, provider
+
+- Data sources support the same loop and wiring meta-arguments as resources:
+
+```hcl
+data "aws_subnet" "private" {
+  for_each = toset(var.azs)          # one read per availability zone
+  filter {
+    name   = "cidr-block"
+    values = [var.private_cidrs[each.key]]
   }
 }
 
-source "docker" "alpine" {
-  image  = "alpine"
-  commit = true
+data "kubernetes_service" "api" {
+  provider = kubernetes.staging      # read through a specific provider config
+  metadata { name = "api" }
 }
 
-build {
-  name    = "labs-packer"
-  sources = ["source.docker.alpine"]
+data "aws_ami" "latest" {
+  depends_on = [null_resource.wait]  # read only after something else finished
+  most_recent = true
 }
 ```
 
-`commit = true` tells the builder to commit the container as a new image
-instead of throwing it away.
+- `count` / `for_each` on data: index with `data.aws_subnet.private["us-east-1a"].id`.
+- `provider`: read through a non-default provider instance (regions, aliases, contexts).
+- `depends_on`: force the read to happen after another step - useful when the data depends on state that does not exist until a resource or external process finishes.
 
-Run it:
+## 03. The data sources you will use most
 
-```sh
-cd labs/11-Packer/01-Basic/packer_tutorial
-packer init .
-packer fmt .
-packer validate .
-packer build docker-alpine.pkr.hcl
-docker images | grep -i alpine
-```
+  | Data source                  | Typical question                                  |
+  | ---------------------------- | ------------------------------------------------- |
+  | `aws_ami`                    | which AMI image should I launch?                  |
+  | `aws_vpc` / `aws_subnet`     | IDs/CIDRs of an existing network                  |
+  | `aws_security_group`        | ID of an existing security group                  |
+  | `aws_caller_identity`       | who am I? (account ID for ARNs)                   |
+  | `aws_region`                | the provider's current region                     |
+  | `kubernetes_namespace` / `kubernetes_service` | look up cluster objects         |
+  | `terraform_remote_state`    | outputs exported by another stack                 |
+  | `local_file` / `local`      | read a local file / evaluate local values         |
+  | `http`                      | fetch JSON or text from a URL                     |
+  | `external`                  | ask an external program for data                  |
+  | `archive_file`              | zip a directory and use its hash                  |
+  | `dns`                       | resolve DNS records                               |
+  | `random_pet` / `random_id`  | generate stable names / IDs                       |
 
-## 02. Customising the image: Dockerfile-style changes
+## 04. terraform_remote_state - the glue between stacks
 
-`labs/11-Packer/02-Dockerfile/packer_docker_tutorial/docker.pkr.hcl` starts
-from `ubuntu` and applies `changes` - the same instructions a Dockerfile
-would have:
+- The most important data source in multi-stack setups: read another stack's **outputs** directly from its backend.
 
 ```hcl
-source "docker" "custom" {
-  image  = "ubuntu"
-  commit = true
-  changes = [
-    "USER root",
-    "WORKDIR /var/www",
-    #"RUN apt update",
-    #"RUN apt upgrade",
-    "CMD echo 'Hello from Docker container'"
-  ]
-}
-
-build {
-  name    = "labs-packer"
-  sources = ["source.docker.custom"]
-
-  post-processor "docker-tag" {
-    repository = "nirgeier/packer"
-    tags       = ["0.0.8", "packer-demo"]
+data "terraform_remote_state" "network" {
+  backend = "s3"
+  config = {
+    bucket = "my-tfstate-bucket"
+    key    = "network/terraform.tfstate"
+    region = "us-east-1"
   }
 }
-```
 
-The `docker-tag` post-processor names and tags the resulting image - this is
-how a build plugs into a registry pipeline (`docker push` the tagged image,
-then reference it from Kubernetes or Terraform).
-
-```sh
-cd labs/11-Packer/02-Dockerfile/packer_docker_tutorial
-packer init . && packer validate . && packer build docker.pkr.hcl
-docker images | grep packer
-```
-
-## 03. A real-world image: nginx
-
-The last lab builds a runnable nginx image with the full set of image
-metadata:
-
-```hcl
-source "docker" "custom" {
-  image  = "ubuntu"
-  commit = true
-  changes = [
-    "USER www-data",
-    "WORKDIR /var/www",
-    "ENV HOSTNAME www.example.com",
-    "VOLUME /test1 /test2",
-    "EXPOSE 80 443",
-    "LABEL version=1.0",
-    "ONBUILD RUN date",
-    "CMD [\"nginx\", \"-g\", \"daemon off;\"]",
-    "ENTRYPOINT /var/www/start.sh"
-  ]
+resource "aws_instance" "app" {
+  subnet_id = data.terraform_remote_state.network.outputs.public_subnet_id
 }
 ```
 
-Compare it with the Dockerfile reference: every entry maps to one Dockerfile
-instruction, and `docker inspect` on the result shows the same metadata.
+- This is how a "network" stack and an "app" stack share information without hard-coded IDs - see the Remote State lab for the backend side.
 
-```sh
-cd labs/11-Packer/03-Nginx/packer_docker_tutorial
-packer init . && packer validate . && packer build docker.pkr.hcl
-docker run --rm -p 8080:80 <image>   # then open http://localhost:8080
+## 05. External and HTTP data
+
+```hcl
+data "http" "whoami" {
+  url = "https://checkip.amazonaws.com"
+}
+
+data "external" "git_commit" {        # runs a local program, reads its JSON
+  program = ["bash", "-c", "git rev-parse HEAD | jq -R '{sha: .}'"]
+}
+
+resource "aws_instance" "web" {
+  user_data = templatefile("init.sh.tftpl", {
+    public_ip = chomp(data.http.whoami.response_body)
+    commit    = data.external.git_commit.result.sha
+  })
+}
 ```
 
-## 04. Where Packer fits with Terraform
+- `data.http` fetches URLs (JSON via `response_body`, `jsondecode` as needed); `data.external` bridges to any command that prints JSON.
 
-The two tools split the lifecycle:
+## 06. When to use data vs variables vs resources
 
-1. **Packer** builds and versions the image (`nginx:1.0`, `app:2026-01`).
-2. **Terraform** references that image - a Kubernetes deployment
-   (`image = "app:2026-01"`), an EC2 instance (`ami = "ami-..."`), a Helm
-   chart value.
-3. A change to the image becomes a new version, and Terraform rolls it out
-   exactly like any other attribute change - plan, review, apply.
+  | Situation                              | Use                          |
+  | -------------------------------------- | ---------------------------- |
+  | Value already exists in the cloud/cluster | `data` source            |
+  | Value chosen by the operator           | `variable`                   |
+  | Value Terraform must create or own     | `resource`                   |
+  | Value exported by another stack        | `terraform_remote_state` data |
+  | Value from a file or URL               | `local_file` / `http` data   |
 
-This is the immutable-infrastructure pattern: you never patch a running
-server, you rebuild the image and replace it.
+- Rule: if you would `terraform import` it, it is probably a `data` source instead - import manages the resource, data just reads it.
 
-## 05. Cleanup
+## 07. Pitfalls
 
-```sh
-docker images                      # list the images you built
-docker rmi <image-id>               # remove them
-```
+- **Data is read at plan time.** If the underlying thing changes afterwards, the plan keeps the old value until you re-plan (`terraform plan -refresh=true` or a plain re-plan).
+- **Reads cost API calls and time** - on big estates prefer filters that narrow results, and avoid re-reading the same data in loops when a `for_each` map would do.
+- **Missing resources produce errors, not empty values** - a data block whose filter matches nothing fails the plan with a clear message; that is the safe failure mode.
+- **Data never appears in state as managed** - `terraform state list` will not show it; deleting the external thing breaks your next plan, not your apply.
+- **Sensitive attributes**: mark outputs that carry secrets with `sensitive = true` as usual - data does not change that.
+
+## 08. Hands-On
+
+1. In your sandbox, look up an existing resource with a data source (an AMI, an existing VPC, or a Kubernetes namespace).
+2. Reference it from a `resource` block and apply - confirm the plan shows "read", not "create", for the data block.
+3. Re-run the plan after the external value changes and observe the stale-read behaviour; re-plan to see it update.
+4. Read another stack's outputs with `terraform_remote_state` and wire one value through.
+5. Fetch a URL with `data.http` and use the value in a `templatefile`.

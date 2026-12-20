@@ -1,91 +1,234 @@
-### Terraform CLI Docs - `terraform plan`
+### Terraform CLI Docs - `terraform get`
 
-Docs: [https://www.terraform.io/docs/cli/commands/plan.html](https://www.terraform.io/docs/cli/commands/plan.html)
+Docs: [https://www.terraform.io/cli/commands/get](https://www.terraform.io/cli/commands/get)
 
 #### Notes
 
-- One of the most usefully and important commands
-- The `terraform plan` command creates an execution plan.
-- By default, creating a plan consists of:
-  - Reading the current state of any already-existing remote objects to make sure that the Terraform state is up-to-date.
-  - Comparing the current configuration to the prior state and noting any differences.
-  - Proposing a set of change actions that should, if applied, make the remote objects match the configuration.
-- The `plan` command alone will not actually carry out the proposed changes, and so you can use this command to check whether the proposed changes match what you expected before you apply the changes or share your changes with your team for broader review.
-- If Terraform detects that no changes are needed to resource instances or to root module output values, terraform plan will report that no actions need to be taken.
+- The `terraform get` command is used to **download and update** modules mentioned in the **root** module.
+- The modules are downloaded into a .terraform subdirectory of the current working directory
 
-### 01. Plan without changes
+### 01. Hand-On
 
-- If terraform see no changes the output is pretty straightforward
+#### 01.01. Empty modules
+
+- First we will "get" folder without any modules
 
 ```sh
-# Execute plan on empty folder or no changes
-terraform plan
+# Init an empty folder
+terraform init
 
-No changes. Your infrastructure matches the configuration.
+### Output
+# Terraform initialized in an empty directory!
+#
+# The directory has no Terraform configuration files.
+# You may begin working with Terraform immediately by
+# creating Terraform configuration files.
+
+# "Download" the modules, in this case it will be empty
+terraform get
+
+#
+tree -a
+
+# .
+# └── .terraform
+#     └── modules
+#         └── modules.json
 ```
 
-### 01.02. Output changes
-
-- In case of changes the output will display the changes with a `+` and `-` sign
-- For our demo we will try to create a k8s namespace.
-- In order to be able to work with localhost we need to set the `kubeapi` port so terraform will be able to use it.
+#### 01.02. With Modules
 
 ```sh
-# Set the desired port for kubeapi.
-# This port will be set under the kubernetes provider
-# We will set the same port in the main.tf as well (34567 in this sample)
-kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
+# Create a module to use.
+# In this demo we will use Consul as our module
+cat <<EOF > module.tf
+module "consul" {
+  source  = "hashicorp/consul/aws"
+}
+EOF
+
+# Init an empty folder or use the existing one
+terraform init
+
+# Download the module
+terraform get
 ```
 
-- The sample `main.tf`
+#### 01.03. Output
 
 ```sh
-# Add the kubernetes provider
-provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under minikube.
-  config_context_cluster = "minikube"
-
-  # Set the path to the kubeconfig
-  config_path = "~/.kube/config"
-
-  # We need to set this port or the import might fail
-  # This is the same port as we defined for the proxy few lines above
-  host = "http://localhost:34567"
+# Create a module to use.
+# In this demo we will use Consul as our module
+module "consul" {
+  source = "hashicorp/consul/aws"
 }
 
-# Define a "New" namespace resource
-resource "kubernetes_namespace" "codewizard_namespace" {
+Initializing the backend...
+Initializing modules...
 
-  # Set the desired namespace
-  metadata{
-    name = "codewizard"
-  }
-}
-```
+Initializing provider plugins...
+- Reusing previous version of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v4.62.0
 
-- The output of the plan now will be:
+Terraform has been successfully initialized!
 
-```hcl
-$ terraform plan
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
 
-Terraform used the selected providers to generate the following execution plan.
-Resource actions are indicated with the following symbols:
-  + create
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+.
+├── .terraform
+│   ├── modules
+│   │   ├── consul
+│   │   │   ├── .circleci
+│   │   │   │   └── config.yml
+│   │   │   ├── .git
+│   │   │   │   ├── HEAD
+│   │   │   │   ├── config
+│   │   │   │   ├── description
+│   │   │   │   ├── hooks
+│   │   │   │   │   ├── applypatch-msg.sample
+│   │   │   │   │   ├── commit-msg.sample
+│   │   │   │   │   ├── fsmonitor-watchman.sample
+│   │   │   │   │   ├── post-update.sample
+│   │   │   │   │   ├── pre-applypatch.sample
+│   │   │   │   │   ├── pre-commit.sample
+│   │   │   │   │   ├── pre-merge-commit.sample
+│   │   │   │   │   ├── pre-push.sample
+│   │   │   │   │   ├── pre-rebase.sample
+│   │   │   │   │   ├── pre-receive.sample
+│   │   │   │   │   ├── prepare-commit-msg.sample
+│   │   │   │   │   ├── push-to-checkout.sample
+│   │   │   │   │   └── update.sample
+│   │   │   │   ├── index
+│   │   │   │   ├── info
+│   │   │   │   │   └── exclude
+│   │   │   │   ├── logs
+│   │   │   │   │   ├── HEAD
+│   │   │   │   │   └── refs
+│   │   │   │   │       ├── heads
+│   │   │   │   │       │   └── master
+│   │   │   │   │       └── remotes
+│   │   │   │   │           └── origin
+│   │   │   │   │               └── HEAD
+│   │   │   │   ├── objects
+│   │   │   │   │   ├── info
+│   │   │   │   │   └── pack
+│   │   │   │   │       ├── pack-c5b19f0a8ee04c0b14927474c4cf25ed96b6a635.idx
+│   │   │   │   │       └── pack-c5b19f0a8ee04c0b14927474c4cf25ed96b6a635.pack
+│   │   │   │   ├── packed-refs
+│   │   │   │   └── refs
+│   │   │   │       ├── heads
+│   │   │   │       │   └── master
+│   │   │   │       ├── remotes
+│   │   │   │       │   └── origin
+│   │   │   │       │       └── HEAD
+│   │   │   │       └── tags
+│   │   │   ├── .gitignore
+│   │   │   ├── .pre-commit-config.yaml
+│   │   │   ├── CODEOWNERS
+│   │   │   ├── CONTRIBUTING.md
+│   │   │   ├── LICENSE
+│   │   │   ├── NOTICE
+│   │   │   ├── README.md
+│   │   │   ├── _ci
+│   │   │   │   ├── publish-amis-in-new-account.md
+│   │   │   │   └── publish-amis.sh
+│   │   │   ├── _docs
+│   │   │   │   ├── architecture.png
+│   │   │   │   ├── consul-ui-screenshot.png
+│   │   │   │   └── package-managers.md
+│   │   │   ├── examples
+│   │   │   │   ├── README.md
+│   │   │   │   ├── consul-ami
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   └── consul.json
+│   │   │   │   ├── consul-examples-helper
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   └── consul-examples-helper.sh
+│   │   │   │   ├── example-with-custom-asg-role
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   ├── outputs.tf
+│   │   │   │   │   ├── user-data-client.sh
+│   │   │   │   │   ├── user-data-server.sh
+│   │   │   │   │   └── variables.tf
+│   │   │   │   ├── example-with-encryption
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   ├── outputs.tf
+│   │   │   │   │   ├── packer
+│   │   │   │   │   │   ├── README.md
+│   │   │   │   │   │   ├── ca.crt.pem
+│   │   │   │   │   │   ├── consul-with-certs.json
+│   │   │   │   │   │   ├── consul.crt.pem
+│   │   │   │   │   │   └── consul.key.pem
+│   │   │   │   │   ├── user-data-client.sh
+│   │   │   │   │   ├── user-data-server.sh
+│   │   │   │   │   └── variables.tf
+│   │   │   │   └── root-example
+│   │   │   │       ├── README.md
+│   │   │   │       ├── user-data-client.sh
+│   │   │   │       └── user-data-server.sh
+│   │   │   ├── main.tf
+│   │   │   ├── modules
+│   │   │   │   ├── README.md
+│   │   │   │   ├── consul-client-security-group-rules
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   └── variables.tf
+│   │   │   │   ├── consul-cluster
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   ├── outputs.tf
+│   │   │   │   │   └── variables.tf
+│   │   │   │   ├── consul-iam-policies
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   └── variables.tf
+│   │   │   │   ├── consul-security-group-rules
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   ├── main.tf
+│   │   │   │   │   └── variables.tf
+│   │   │   │   ├── install-consul
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   └── install-consul
+│   │   │   │   ├── install-dnsmasq
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   └── install-dnsmasq
+│   │   │   │   ├── run-consul
+│   │   │   │   │   ├── README.md
+│   │   │   │   │   └── run-consul
+│   │   │   │   └── setup-systemd-resolved
+│   │   │   │       ├── README.md
+│   │   │   │       └── setup-systemd-resolved
+│   │   │   ├── outputs.tf
+│   │   │   ├── test
+│   │   │   │   ├── README.md
+│   │   │   │   ├── aws_helpers.go
+│   │   │   │   ├── consul_cluster_test.go
+│   │   │   │   ├── consul_cluster_with_custom_asg_role_test.go
+│   │   │   │   ├── consul_cluster_with_encryption_test.go
+│   │   │   │   ├── consul_enterprise_test.go
+│   │   │   │   ├── consul_helpers.go
+│   │   │   │   ├── go.mod
+│   │   │   │   ├── go.sum
+│   │   │   │   └── terratest_helpers.go
+│   │   │   └── variables.tf
+│   │   └── modules.json
+│   └── providers
+│       └── registry.terraform.io
+│           └── hashicorp
+│               └── aws
+│                   └── 4.62.0
+│                       └── darwin_amd64
+│                           └── terraform-provider-aws_v4.62.0_x5
+├── .terraform.lock.hcl
+└── module.tf
 
-Terraform will perform the following actions:
+46 directories, 103 files
 
-  # kubernetes_namespace.codewizard_namespace will be created
-  + resource "kubernetes_namespace" "codewizard_namespace" {
-      + id = (known after apply)
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "codewizard"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-Plan: 1 to add, 0 to change, 0 to destroy.
 ```

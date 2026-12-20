@@ -1,120 +1,38 @@
-Real projects need **dev / staging / prod** from the same code. This lab
-compares the two mainstream approaches - separate directories and
-workspaces - and wires each environment to its own remote state
-(covered in the DevOps Directive course, "Managing Multiple Environments",
-and in the Kubesimplify crash course).
+## Terraform CLI docs - `terraform force-unlock`
 
----
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/force-unlock](https://developer.hashicorp.com/terraform/cli/commands/force-unlock)
 
-## 01. Option A - separate directories + shared modules
+#### Notes
 
-The most explicit approach: one root configuration per environment, all
-reusing the same modules.
+- `terraform force-unlock` forcibly releases the state lock - use it when a previous operation died and left the state locked.
 
-```
-infra/
-  modules/
-    web/                    main.tf, variables.tf, outputs.tf
-  envs/
-    dev/
-      main.tf               module "web" { source = "../../modules/web" ... }
-      backend.tf            s3 key = "dev/terraform.tfstate"
-      dev.tfvars
-    prod/
-      main.tf               module "web" { source = "../../modules/web" ... }
-      backend.tf            s3 key = "prod/terraform.tfstate"
-      prod.tfvars
-```
+## 01. When you need it
 
-```hcl
+- Remote backends (S3 + DynamoDB, Terraform Cloud, ...) take a **lock** so two operations never write the state at once.
+- If a run is interrupted (Ctrl-C, crashed runner, killed laptop), the lock can stay behind:
 
-terraform {
-  backend "s3" {
-    bucket         = "my-tf-state"
-    key            = "dev/terraform.tfstate"     # one state per environment
-    region         = "us-east-1"
-    dynamodb_table = "tf-locks"
-  }
-}
-```
+  ```text
+  Error acquiring the state lock
+  Lock Info:
+    ID:            b1c2d3...
+    Operation:     OperationTypeOperationApply
+    Who:           user@host
+  ```
+
+## 02. Releasing the lock
 
 ```sh
-cd envs/dev  && terraform init && terraform apply -var-file=dev.tfvars
-cd ../prod   && terraform init && terraform apply -var-file=prod.tfvars
+terraform force-unlock <LOCK-ID>        # the ID is printed in the error
+terraform force-unlock -force <LOCK-ID> # skip the confirmation prompt (CI)
 ```
 
-Advantages: everything about an environment is visible in one folder;
-different provider accounts/regions per env are trivial; blast radius is
-physically separated.
+- Before unlocking, make sure **no other operation is actually running** - unlocking a live run can corrupt the state.
 
----
+  | Command                              | Description                            |
+  | ------------------------------------ | -------------------------------------- |
+  | `terraform force-unlock <ID>`        | release the lock after confirmation    |
+  | `terraform force-unlock -force <ID>` | release without prompting (automation) |
 
-## 02. Option B - workspaces
+## 03. Hands-On
 
-Terraform's built-in mechanism: one configuration, several isolated state
-files selected by name (lesson 15 covers the commands):
-
-```sh
-terraform workspace new dev
-terraform workspace new prod
-terraform workspace select prod
-terraform apply -var="instance_count=3"
-```
-
-Each workspace keeps its own state; `terraform.workspace` lets the config
-branch on the environment:
-
-```hcl
-locals {
-  instance_count = terraform.workspace == "prod" ? 3 : 1
-}
-```
-
-> **Warning**
-> Workspaces share the *same backend configuration* - you cannot point dev
-> at one AWS account and prod at another. For that (and for per-env approval
-> flows), separate directories win. Many teams therefore use workspaces only
-> for short-lived feature environments.
-
----
-
-## 03. Share data between environments
-
-Whatever the layout, environments consume each other through outputs:
-
-```hcl
-data "terraform_remote_state" "network" {
-  backend = "s3"
-  config = {
-    bucket = "my-tf-state"
-    key    = "dev/network/terraform.tfstate"
-    region = "us-east-1"
-  }
-}
-
-output "vpc_id" {
-  value = data.terraform_remote_state.network.outputs.vpc_id
-}
-```
-
----
-
-## 04. Rule of thumb
-
-| Need                                | Use                          |
-| ----------------------------------- | ---------------------------- |
-| Different accounts / regions / VPCs | Separate directories         |
-| Identical infra, many temp envs     | Workspaces                   |
-| Team visibility & PR-per-env        | Separate directories         |
-| Quick local experiments             | Workspaces or `local_file`   |
-
----
-
-## 05. Cleanup
-
-```sh
-terraform workspace select default
-terraform workspace delete dev
-terraform workspace delete prod
-terraform destroy -auto-approve
-```
+- On the S3 backend lab, interrupt `terraform apply` mid-run, confirm the lock error, then release it with `terraform force-unlock` and run `terraform plan` again to prove the state is healthy.

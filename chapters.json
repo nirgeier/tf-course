@@ -42,7 +42,7 @@
  },
  {
   "id": 4,
-  "title": "Variables, Functions, Loops & Data",
+  "title": "Variables, Functions & Loops",
   "lessons": [
    24,
    25,
@@ -119,6 +119,21 @@
   "title": "Secrets Management with Vault",
   "lessons": [
    44
+  ]
+ },
+ {
+  "id": 14,
+  "title": "AWS Emulator Labs",
+  "lessons": [
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53
   ]
  }
 ]

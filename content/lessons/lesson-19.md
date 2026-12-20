@@ -1,187 +1,63 @@
-### Preface
+`terraform graph` produces a visual representation of your Terraform
+configuration - the **resource graph** Terraform uses to decide what to
+create, update and destroy, and in what order.
 
-- In this tutorial we will be learning what is terraform module and the basic CLI commands.
+Official docs: <https://developer.hashicorp.com/terraform/cli/commands/graph>
 
-### 01. Getting started
+---
 
-- For this part we will be using minikube
-- If you don't have minikube installed, got back to the first lab.
-- Start minikube: `minikube start --driver=virtualbox`
+## 01. Generate the graph
 
-### 02. Terraform module
-
-- In Terraform, you should work by writing **modules**.
-- `Terraform Modules` are folders with a set of terraform configuration files
-- `Terraform Modules` stores information and can execute the action you need to complete.
-- `Terraform Modules` are defined in Terraform Files.
-  - Terraform files always end in the file extension `.tf`.
-- Usually we will have `main.tf` file which is the root of the terraform module, but its not mandatory, we can also split our files into separate multiple files. Terraform will auto pick them up.
-
-### 03. Your first Terraform module
-
-- As mentioned previously, in Terraform we usually define a file names `main.tf` as our root module file.
-- Create `main.tf`
+Terraform outputs the graph in [DOT](https://graphviz.org/doc/info/lang.html)
+format. Render it to an image with Graphviz:
 
 ```sh
-# Create the working directory for our first module
-mkdir codewizard-module
 
-# Switch to the demo directory
-cd codewizard-module
+brew install graphviz
+# Linux
+sudo apt-get install graphviz
 
-# Create the first terraform file
-touch main.rf
+terraform graph | dot -Tsvg > graph.svg
+open graph.svg        # macOS
 ```
 
-### 03.01. Add provider
+Other useful outputs:
 
-- In order to work with terraform you need to setup a [`provider`](https://registry.terraform.io/browse/providers).
-- Providers are the implementation of Terraform to the desired API
-- In this demo we will be using `Kubernetes` as our provider and `minikube` as our cluster
+```sh
+# only the resources (drop the module nodes)
+terraform graph -type plan
 
-Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs)
-
-- The provider always first tries to load a config file from a given location when `config_path` or `config_paths` (or their equivalent environment variables) are set.
-- Depending on whether you have a current context set this may require `config_context_auth_info` and/or `config_context_cluster `and/or `config_context`.
-
-  ```hcl
-  # Add the kubernetes provider
-  provider "kubernetes" {
-    # Set the minikbue context
-    # Tell Terraform that we are running our cluster under Minikube.
-    config_context_cluster = "minikube"
-
-    # Set the path to the kubeconfig
-    config_path = "~/.kube/config"
-  }
-  ```
-
-### 03.02. Add namespace
-
-- Next we will be add a `resource` block.
-- `Resource` describes one or more infrastructure objects, such as virtual networks, compute instances etc.
-- Lets add k8s namespace resource
-
-Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)
-
-```hcl
-resource "kubernetes_namespace" "tf_namespace_advanced" {
-
-  # Set the metadata of the namespace
-  metadata {
-    annotations = {
-      name = "example-annotation"
-    }
-
-    labels = {
-      mylabel = "example-value"
-    }
-
-    # Set the desired namespace name
-    name = "codewizard"
-  }
-}
+# just one resource and its dependencies
+terraform graph -type plan | dot -Tsvg > one.svg
 ```
 
-### 03.03. Execute terraform
+---
 
-- Its time to run our first module
-- The first command is `terraform init`, this command will download the provider api in our case `kubernetes`.
+## 02. Read the graph
 
-  ```hcl
-  $ terraform init
+- Nodes are resources (`kubernetes_namespace.codewizard`) and module calls.
+- Edges are dependencies - Terraform creates nodes with no dependencies
+  **in parallel**, and waits for dependencies before creating dependents.
+- This is why an `apply` sometimes looks "slow": the graph shows the true
+  dependency chain.
 
-  Initializing the backend...
+---
 
-  Initializing provider plugins...
-  - Finding latest version of hashicorp/kubernetes...
-  - Installing hashicorp/kubernetes v2.5.1...
-  - Installed hashicorp/kubernetes v2.5.1 (signed by HashiCorp)
+## 03. Why graphs matter
 
-  Terraform has created a lock file .terraform.lock.hcl to record the provider
-  selections it made above. Include this file in your version control repository
-  so that Terraform can guarantee to make the same selections by default when
-  you run "terraform init" in the future.
+- **Debugging** - when `apply` fails or a resource is replaced unexpectedly,
+  the graph shows who depends on whom.
+- **Design** - big fan-in/fan-out patterns hint at modules worth extracting.
+- **Performance** - independent resources in one apply run concurrently.
 
-  Terraform has been successfully initialized!
-  ```
+---
 
-  - The second command is `terraform plan`
+## 04. Cleanup
 
-  ```hcl
-  $ terraform plan
+```sh
+rm -f graph.svg one.svg
+```
 
-  Terraform used the selected providers to generate the following execution plan.
-  Resource actions are indicated with the following symbols:
-    + create
-
-  Terraform will perform the following actions:
-
-    # kubernetes_namespace.tf_namespace_codewizard will be created
-    + resource "kubernetes_namespace" "tf_namespace_codewizard" {
-        + id = (known after apply)
-
-        + metadata {
-            + annotations      = {
-                + "name" = "example-annotation"
-              }
-            + generation       = (known after apply)
-            + labels           = {
-                + "mylabel" = "example-value"
-              }
-            + name             = "codewizard"
-            + resource_version = (known after apply)
-            + uid              = (known after apply)
-          }
-      }
-
-  Plan: 1 to add, 0 to change, 0 to destroy.
-  ```
-
-  - The last command is `terraform apply`
-
-  ```hcl
-  $ terraform apply
-
-  Terraform used the selected providers to generate the following execution plan.
-  Resource actions are indicated with the following symbols:
-    + create
-
-  Terraform will perform the following actions:
-
-    # kubernetes_namespace.tf_namespace_codewizard will be created
-    + resource "kubernetes_namespace" "tf_namespace_codewizard" {
-        + id = (known after apply)
-
-        + metadata {
-            + annotations      = {
-                + "name" = "example-annotation"
-              }
-            + generation       = (known after apply)
-            + labels           = {
-                + "mylabel" = "example-value"
-              }
-            + name             = "codewizard"
-            + resource_version = (known after apply)
-            + uid              = (known after apply)
-          }
-      }
-
-  Plan: 1 to add, 0 to change, 0 to destroy.
-
-  Do you want to perform these actions in workspace "codewizard"?
-    Terraform will perform the actions described above.
-    Only 'yes' will be accepted to approve.
-
-    Enter a value: yes
-
-  kubernetes_namespace.tf_namespace_codewizard: Creating...
-  kubernetes_namespace.tf_namespace_codewizard: Creation complete after 0s [id=codewizard]
-
-  Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
-  ```
-
-- Test that the namespace was created
-  ```hcl
-  kubectl describe  ns codewizard
-  ```
+> **Tip**
+> `terraform graph` works on any configuration - even one that fails
+> `validate`, as long as the syntax parses.

@@ -1,137 +1,133 @@
-This lab shows how to package infrastructure as a **module** - reusable,
-parameterized code with its own inputs and outputs - and how to consume one
-from the Terraform Registry.
+### Terraform CLI Docs - `terraform state`
 
----
+#### Notes
 
-## 01. Why modules?
+- Each Terraform configuration has an associated **backend** that defines how operations are executed and where persistent data such as the Terraform **state are stored**.
+- The persistent data stored in the backend belongs to a workspace.
+- Initially the backend has only one workspace, called `default`, and thus there is only one Terraform state associated with that configuration.
+- Terraform must store `state` about your managed infrastructure and configuration.
+- This state is used by Terraform to map real world resources to your configuration, keep track of metadata, and to improve performance for large infrastructures.
+- This state is stored by default in a local file named `terraform.tfstate`, but it can also be stored remotely, which works better in a team environment.
+- Terraform uses this local state to create plans and make changes to your infrastructure.
+- Prior to any operation, Terraform does a refresh to update the state with the real infrastructure.
 
-- A module is a folder of `.tf` files that other configurations can call.
-- Modules let you separate concerns: one module per concern (networking,
-  compute, globals), composed into a root configuration.
-- A module exposes **input variables** (parameters) and **outputs**
-  (values returned to the caller).
+### 01. `terraform.tfstate`
 
-Every Terraform configuration is technically a module; the root module is
-the one you run `terraform apply` in.
-
----
-
-## 02. Calling a module
-
-The sample in `labs/modules/main.tf` calls a community module from GitHub
-and passes it arguments through variables:
-
-```hcl
-
-module "module-example" {
-  source = "github.com/Patelvijaykumar/terraform-aws-instance-template.git"
-
-  region        = "${var.region}"
-  ami_id        = "${var.ami_id}"
-  instance_type = "${var.instance_type}"
-  tag           = "${var.tag}"
-}
-
-output "instance_public_ip_address" {
-  value = "${module.module-example.instance_ip}"
-}
-```
-
-with matching inputs in `variables.tf`:
-
-```hcl
-variable "region" {
-  default = "us-east-1"
-}
-
-variable "ami_id" {
-  default = "ami-035b3c7efe6d061d5"
-}
-
-variable "instance_type" {
-  default = "t2.micro"
-}
-
-variable "tag" {
-  default = "t2.micro"
-}
-```
-
-Key points:
-
-- `source` can be a local path, a registry module, a Git URL or HTTP.
-- You reference module outputs with `module.<NAME>.<OUTPUT>`.
-- Keep module parameters in variables so the root configuration stays
-  environment-agnostic.
-
----
-
-## 03. Module sources
-
-| Source                          | Example                                              |
-| ------------------------------- | ---------------------------------------------------- |
-| Local path                      | `source = "./modules/globals"`                       |
-| Terraform Registry              | `source = "terraform-aws-modules/vpc/aws"`           |
-| Git                             | `source = "github.com/org/repo.git"`                 |
-| HTTP URL                        | `source = "https://example.com/module.zip"`          |
-
-Version any remote source with `version`, `ref` or a `git` commit argument.
-
----
-
-## 04. The globals pattern
-
-A very common pattern (used throughout the AWS labs of this course) is a
-`modules/globals` module that centralizes shared values and re-exports them
-as outputs:
-
-```hcl
-# modules/globals/vars.tf
-variable "region" {
-  default = "us-east-1"
-}
-
-output "region" {
-  value = var.region
-}
-```
-
-and consumed by the root module:
-
-```hcl
-module "globals" {
-  source = "./modules/globals"
-}
-
-provider "aws" {
-  region = module.globals.region
-}
-```
-
-This gives you a single place to change shared configuration, and makes each
-consumer module self-documenting about what it needs.
-
----
-
-## 05. Explore the module interactively
+- The default file for storing the state is in `terraform.tfstate`
+- the file format is json and it stored information about the resources and some metadata as well.
 
 ```sh
-echo 'module' | terraform console   # not a command - use the CLI below
-terraform init
-terraform plan
-terraform output
-terraform graph | dot -Tsvg > graph.svg   # see the module graph
+$ cat terraform.tfstate
+
+{
+  "version": 4,
+  "terraform_version": "1.0.9",
+  "serial": 9,
+  "lineage": "052ffe5f-c8a1-cb7d-26d1-c4cc01d03cfc",
+  "outputs": {},
+  "resources": [
+    {
+      "mode": "managed",
+      "type": "kubernetes_namespace",
+      "name": "codewizard_namespace",
+      "provider": "provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "codewizard",
+            "metadata": [
+              {
+                "annotations": null,
+                "generate_name": "",
+                "generation": 0,
+                "labels": null,
+                "name": "codewizard",
+                "resource_version": "537",
+                "uid": "6f71ff79-e86f-4a51-abff-351f80f55c1e"
+              }
+            ],
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiZGVsZXRlIjozMDAwMDAwMDAwMDB9fQ=="
+        }
+      ]
+    }
+  ]
+}
 ```
 
----
+### 02. `terraform show`
 
-## 06. Cleanup
+- The terraform show command is used to provide human-readable output from a state or plan file.
+- For example here is a show output
 
-```sh
-terraform destroy -auto-approve
+```hcl
+$ terraform show
+
+# kubernetes_namespace.codewizard_namespace:
+resource "kubernetes_namespace" "codewizard_namespace" {
+    id = "not-qa-codewizard"
+
+    metadata {
+        generation       = 0
+        name             = "not-qa-codewizard"
+        resource_version = "1833"
+        uid              = "b502d9c5-bf89-4dfe-ad2d-46658f965cf9"
+    }
+}
 ```
 
-> **Note**
-> The sample targets AWS - it requires credentials and a free-tier eligible
-> region. Everything except the actual `apply` works offline.
+- We can also print output in json format
+
+```hcl
+$ terraform show -json
+
+{
+   "format_version":"0.2",
+   "terraform_version":"1.0.9",
+   "values":{
+      "root_module":{
+         "resources":[
+            {
+               "address":"kubernetes_namespace.codewizard_namespace",
+               "mode":"managed",
+               "type":"kubernetes_namespace",
+               "name":"codewizard_namespace",
+               "provider_name":"registry.terraform.io/hashicorp/kubernetes",
+               "schema_version":0,
+               "values":{
+                  "id":"not-qa-codewizard",
+                  "metadata":[
+                     {
+                        "annotations":null,
+                        "generate_name":"",
+                        "generation":0,
+                        "labels":null,
+                        "name":"not-qa-codewizard",
+                        "resource_version":"1833",
+                        "uid":"b502d9c5-bf89-4dfe-ad2d-46658f965cf9"
+                     }
+                  ],
+                  "timeouts":null
+               }
+            }
+         ]
+      }
+   }
+}
+
+```
+
+### 03. State commands
+
+| Command                | Description                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| state list             | List resources within a Terraform state.                                                  |
+| state mv               | Not a common command , should be used with caution. Usage example: rename a resource      |
+| state pull             | Manually download and output the state from remote state.                                 |
+| state push             | Manually upload a local state file to remote state.                                       |
+| state replace-provider | Replace the provider for resources in a Terraform state.                                  |
+| state rm               | Remove the record, Terraform will no longer be tracking the corresponding remote objects. |
+| state show             | Show the attributes of a single resource in the Terraform state.                          |

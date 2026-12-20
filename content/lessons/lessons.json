@@ -10,16 +10,16 @@
  {
   "id": 2,
   "title": "terraform version",
-  "summary": "Print the Terraform version, read it as JSON, and enforce it with a required_version constraint.",
-  "file": "lessons/lesson-terraform-version.md",
+  "summary": "The terraform version command prints the Terraform version currently in use.",
+  "file": "lessons/lesson-02.md",
   "status": "published",
   "chapter": 1
  },
  {
   "id": 3,
   "title": "terraform fmt",
-  "summary": "Rewrite configuration files to a canonical format and style, and check formatting in CI.",
-  "file": "lessons/lesson-terraform-fmt.md",
+  "summary": "The terraform fmt command rewrites configuration files to a canonical format and style.",
+  "file": "lessons/lesson-03.md",
   "status": "published",
   "chapter": 1
  },
@@ -27,7 +27,7 @@
   "id": 4,
   "title": "terraform init",
   "summary": "The terraform init command is used to initialize a working directory containing Terraform configuration files.",
-  "file": "lessons/lesson-02.md",
+  "file": "lessons/lesson-04.md",
   "status": "published",
   "chapter": 1
  },
@@ -35,7 +35,7 @@
   "id": 5,
   "title": "terraform get",
   "summary": "The terraform get command is used to download and update modules mentioned in the root module.",
-  "file": "lessons/lesson-03.md",
+  "file": "lessons/lesson-05.md",
   "status": "published",
   "chapter": 1
  },
@@ -43,7 +43,7 @@
   "id": 6,
   "title": "terraform validate",
   "summary": "The terraform validate command validates the configuration files in a directory, referring only to the configuration and not accessing an...",
-  "file": "lessons/lesson-04.md",
+  "file": "lessons/lesson-06.md",
   "status": "published",
   "chapter": 1
  },
@@ -51,7 +51,7 @@
   "id": 7,
   "title": "terraform plan",
   "summary": "One of the most usefully and important commands",
-  "file": "lessons/lesson-05.md",
+  "file": "lessons/lesson-07.md",
   "status": "published",
   "chapter": 2
  },
@@ -59,7 +59,7 @@
   "id": 8,
   "title": "terraform apply",
   "summary": "The terraform apply command executes the actions proposed in a Terraform plan.",
-  "file": "lessons/lesson-06.md",
+  "file": "lessons/lesson-08.md",
   "status": "published",
   "chapter": 2
  },
@@ -67,7 +67,7 @@
   "id": 9,
   "title": "terraform destroy",
   "summary": "The terraform destroy command is a convenient way to destroy all remote objects managed by a particular Terraform configuration.",
-  "file": "lessons/lesson-07.md",
+  "file": "lessons/lesson-09.md",
   "status": "published",
   "chapter": 2
  },
@@ -75,47 +75,47 @@
   "id": 10,
   "title": "terraform refresh",
   "summary": "The terraform refresh command reads the current settings from all managed remote objects and updates the Terraform state to match.",
-  "file": "lessons/lesson-08.md",
+  "file": "lessons/lesson-10.md",
   "status": "published",
   "chapter": 2
  },
  {
   "id": 11,
   "title": "terraform show",
-  "summary": "Inspect state files and saved plans in human-readable and JSON form.",
-  "file": "lessons/lesson-terraform-show.md",
+  "summary": "The terraform show command outputs and updates configuration files, state files, and planned changes in a human-readable format.",
+  "file": "lessons/lesson-11.md",
   "status": "published",
   "chapter": 2
  },
  {
   "id": 12,
   "title": "terraform output",
-  "summary": "Read configuration outputs - plainly, as JSON, or raw - and declare useful ones.",
-  "file": "lessons/lesson-terraform-output.md",
+  "summary": "The terraform output command is a convenient way to inspect outputs from your configuration or state file.",
+  "file": "lessons/lesson-12.md",
   "status": "published",
   "chapter": 2
  },
  {
   "id": 13,
   "title": "terraform plan -destroy & -refresh-only",
-  "summary": "Preview a full teardown safely and reconcile state with reality without config changes.",
-  "file": "lessons/lesson-terraform-plan-modes.md",
+  "summary": "1. Run terraform plan -destroy and count the resources it would remove.",
+  "file": "lessons/lesson-13.md",
   "status": "published",
   "chapter": 2
  },
  {
   "id": 14,
   "title": "terraform apply: -auto-approve, -target & -replace",
-  "summary": "Control what apply touches and whether you get asked - including the emergency flags.",
-  "file": "lessons/lesson-terraform-apply-flags.md",
+  "summary": "1. Apply with -auto-approve in your sandbox and note the missing prompt.",
+  "file": "lessons/lesson-14.md",
   "status": "published",
   "chapter": 2
  },
  {
   "id": 15,
-  "title": "terraform import: CLI, HCL & Hands-On",
-  "summary": "Bring existing infrastructure under management - with the import CLI command, the declarative import block, and a full hands-on namespace lab.",
-  "file": "lessons/lesson-09.md",
+  "title": "terraform import",
+  "summary": "In this tutorial we will be learning how to import existing resource using terraform import",
+  "file": "lessons/lesson-15.md",
   "status": "published",
   "chapter": 3
  },
@@ -123,23 +123,23 @@
   "id": 16,
   "title": "terraform state",
   "summary": "Each Terraform configuration has an associated backend that defines how operations are executed and where persistent data such as the Ter...",
-  "file": "lessons/lesson-10.md",
+  "file": "lessons/lesson-16.md",
   "status": "published",
   "chapter": 3
  },
  {
   "id": 17,
   "title": "terraform state mv, rm & replace",
-  "summary": "Rename, detach and re-point resources in state - and their declarative moved/removed twins.",
-  "file": "lessons/lesson-terraform-state-mv-rm.md",
+  "summary": "1. Apply the lab config, then terraform state mv a resource to a new address (edit the .tf accordingly) and confirm the plan is clean.",
+  "file": "lessons/lesson-17.md",
   "status": "published",
   "chapter": 3
  },
  {
   "id": 18,
   "title": "terraform console",
-  "summary": "Evaluate expressions interactively against your real variables, locals and state.",
-  "file": "lessons/lesson-terraform-console.md",
+  "summary": "1. Open the console in the lab directory and evaluate one expression from each section above.",
+  "file": "lessons/lesson-18.md",
   "status": "published",
   "chapter": 3
  },
@@ -147,7 +147,7 @@
   "id": 19,
   "title": "terraform graph",
   "summary": "configuration - the **resource graph** Terraform uses to decide what to",
-  "file": "lessons/lesson-11.md",
+  "file": "lessons/lesson-19.md",
   "status": "published",
   "chapter": 3
  },
@@ -155,31 +155,31 @@
   "id": 20,
   "title": "terraform taint & untaint",
   "summary": "Sometimes a resource is healthy in the real world but you want Terraform to",
-  "file": "lessons/lesson-12.md",
+  "file": "lessons/lesson-20.md",
   "status": "published",
   "chapter": 3
  },
  {
   "id": 21,
   "title": "terraform providers",
-  "summary": "Audit which providers a configuration needs, their schemas, and lock their checksums.",
-  "file": "lessons/lesson-terraform-providers.md",
+  "summary": "The terraform providers command evaluates the configuration and prints its provider requirements.",
+  "file": "lessons/lesson-21.md",
   "status": "published",
   "chapter": 3
  },
  {
   "id": 22,
   "title": "terraform login & logout",
-  "summary": "Store and remove registry credentials for private modules, including CI-friendly login.",
-  "file": "lessons/lesson-terraform-login.md",
+  "summary": "Needed when a configuration pulls modules from a private registry or a private module source.",
+  "file": "lessons/lesson-22.md",
   "status": "published",
   "chapter": 3
  },
  {
   "id": 23,
   "title": "terraform force-unlock",
-  "summary": "Recover from a stale state lock left behind by an interrupted operation.",
-  "file": "lessons/lesson-terraform-force-unlock.md",
+  "summary": "Remote backends (S3 + DynamoDB, Terraform Cloud, ...) take a lock so two operations never write the state at once.",
+  "file": "lessons/lesson-23.md",
   "status": "published",
   "chapter": 3
  },
@@ -187,7 +187,7 @@
   "id": 24,
   "title": "Variables & Outputs",
   "summary": "In this tutorial we will be learning how to use terraform variables.",
-  "file": "lessons/lesson-13.md",
+  "file": "lessons/lesson-24.md",
   "status": "published",
   "chapter": 4
  },
@@ -195,31 +195,31 @@
   "id": 25,
   "title": "Functions: count, for_each & Loops",
   "summary": "This lab covers Terraform's iteration and expression toolkit: the count",
-  "file": "lessons/lesson-14.md",
+  "file": "lessons/lesson-25.md",
   "status": "published",
   "chapter": 4
  },
  {
   "id": 26,
   "title": "Functions: strings, collections & numbers",
-  "summary": "The everyday function library drilled with console one-liners: strings, collections, numeric conversions, filesystem guards and CIDR math.",
-  "file": "lessons/lesson-terraform-functions-a.md",
+  "summary": "1. In terraform console, evaluate one expression from each section.",
+  "file": "lessons/lesson-26.md",
   "status": "published",
   "chapter": 4
  },
  {
   "id": 27,
   "title": "Functions: conditionals, try/can & conversions",
-  "summary": "Decisions in configuration: conditional expressions, try()/can() safe evaluation, type constraints and fallback chains.",
-  "file": "lessons/lesson-terraform-functions-b.md",
+  "summary": "1. Evaluate every expression in sections 01-04 in terraform console.",
+  "file": "lessons/lesson-27.md",
   "status": "published",
   "chapter": 4
  },
  {
   "id": 28,
   "title": "terraform data: data sources",
-  "summary": "Read existing infrastructure, other stacks and the outside world into configuration - data blocks, for_each data, terraform_remote_state, http/external and the data-vs-variable decision.",
-  "file": "lessons/lesson-terraform-data.md",
+  "summary": "1. In your sandbox, look up an existing resource with a data source (an AMI, an existing VPC, or a Kubernetes namespace).",
+  "file": "lessons/lesson-28.md",
   "status": "published",
   "chapter": 4
  },
@@ -227,7 +227,7 @@
   "id": 29,
   "title": "Workspaces",
   "summary": "In order to be able to work with localhost we need to set the kubeapi port so terraform will be able to use it.",
-  "file": "lessons/lesson-15.md",
+  "file": "lessons/lesson-29.md",
   "status": "published",
   "chapter": 5
  },
@@ -235,7 +235,7 @@
   "id": 30,
   "title": "Modules",
   "summary": "This lab shows how to package infrastructure as a **module** - reusable,",
-  "file": "lessons/lesson-16.md",
+  "file": "lessons/lesson-30.md",
   "status": "published",
   "chapter": 5
  },
@@ -243,7 +243,7 @@
   "id": 31,
   "title": "Remote State & S3 Backends",
   "summary": "This lab covers **state backends**: moving terraform.tfstate out of your",
-  "file": "lessons/lesson-17.md",
+  "file": "lessons/lesson-31.md",
   "status": "published",
   "chapter": 6
  },
@@ -251,7 +251,7 @@
   "id": 32,
   "title": "Templates & templatefile",
   "summary": "The ~ strip marker trims the whitespace and newline around the directive,",
-  "file": "lessons/lesson-18.md",
+  "file": "lessons/lesson-32.md",
   "status": "published",
   "chapter": 6
  },
@@ -259,7 +259,7 @@
   "id": 33,
   "title": "Kubernetes Provider",
   "summary": "In this tutorial we will be learning what is terraform module and the basic CLI commands.",
-  "file": "lessons/lesson-19.md",
+  "file": "lessons/lesson-33.md",
   "status": "published",
   "chapter": 7
  },
@@ -267,7 +267,7 @@
   "id": 34,
   "title": "Helm Provider",
   "summary": "In this tutorial we will be learning how can we user terraform to deploy helm chart ito our cluster.",
-  "file": "lessons/lesson-20.md",
+  "file": "lessons/lesson-34.md",
   "status": "published",
   "chapter": 7
  },
@@ -275,7 +275,7 @@
   "id": 35,
   "title": "Debugging & Validation",
   "summary": "Under validation, you can specify two parameters within the curly braces:",
-  "file": "lessons/lesson-21.md",
+  "file": "lessons/lesson-35.md",
   "status": "published",
   "chapter": 8
  },
@@ -283,7 +283,7 @@
   "id": 36,
   "title": "State Drift & Reconciliation",
   "summary": "concepts in Terraform state management. It is when the **actual infrastructure**",
-  "file": "lessons/lesson-22.md",
+  "file": "lessons/lesson-36.md",
   "status": "published",
   "chapter": 9
  },
@@ -291,7 +291,7 @@
   "id": 37,
   "title": "Managing Multiple Environments",
   "summary": "Real projects need **dev / staging / prod** from the same code. This lab",
-  "file": "lessons/lesson-23.md",
+  "file": "lessons/lesson-37.md",
   "status": "published",
   "chapter": 9
  },
@@ -299,7 +299,7 @@
   "id": 38,
   "title": "Testing Terraform Code",
   "summary": "\"Terraform won't run it\" is not the same as \"Terraform works\". This lab",
-  "file": "lessons/lesson-24.md",
+  "file": "lessons/lesson-38.md",
   "status": "published",
   "chapter": 10
  },
@@ -307,7 +307,7 @@
   "id": 39,
   "title": "CI/CD: GitHub Actions Workflows",
   "summary": "How a team actually ships Terraform: plans on pull requests, applies on",
-  "file": "lessons/lesson-25.md",
+  "file": "lessons/lesson-39.md",
   "status": "published",
   "chapter": 10
  },
@@ -315,7 +315,7 @@
   "id": 40,
   "title": "Best Practices & Common Mistakes",
   "summary": "The habits that separate a Terraform beginner from a professional - the",
-  "file": "lessons/lesson-26.md",
+  "file": "lessons/lesson-40.md",
   "status": "published",
   "chapter": 10
  },
@@ -323,7 +323,7 @@
   "id": 41,
   "title": "Capstone: AWS App with Terraform",
   "summary": "The capstone: a complete, real-world Terraform project - the practice",
-  "file": "lessons/lesson-27.md",
+  "file": "lessons/lesson-41.md",
   "status": "published",
   "chapter": 11
  },
@@ -331,7 +331,7 @@
   "id": 42,
   "title": "Packer: Building Machine Images",
   "summary": "Packer is HashiCorp's machine-image builder - the sibling of Terraform for",
-  "file": "lessons/lesson-28.md",
+  "file": "lessons/lesson-42.md",
   "status": "published",
   "chapter": 12
  },
@@ -339,7 +339,7 @@
   "id": 43,
   "title": "Terraformer: Reverse Terraform",
   "summary": "Terraformer (GoogleCloudPlatform/terraformer) does the reverse of",
-  "file": "lessons/lesson-29.md",
+  "file": "lessons/lesson-43.md",
   "status": "published",
   "chapter": 12
  },
@@ -347,8 +347,80 @@
   "id": 44,
   "title": "Vault + Terraform: Secrets Management",
   "summary": "Vault is HashiCorp's secrets manager, and the hashicorp/vault provider lets",
-  "file": "lessons/lesson-30.md",
+  "file": "lessons/lesson-44.md",
   "status": "published",
   "chapter": 13
+ },
+ {
+  "id": 45,
+  "title": "AWS Emulator Setup",
+  "summary": "This section mirrors the Killercoda **Terraform AWS Labs** scenario as course lessons - every step of the scenario is one lesson, with th...",
+  "file": "lessons/lesson-45.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 46,
+  "title": "First AWS Resource: S3",
+  "summary": "The first real resource: an S3 bucket. This is the whole Terraform loop - write, init, plan, apply - against the emulator instead of AWS,...",
+  "file": "lessons/lesson-46.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 47,
+  "title": "Variables & Outputs: SQS",
+  "summary": "Resources with hardcoded values do not scale. This lab adds the two pieces that make a configuration reusable: input **variables** and ou...",
+  "file": "lessons/lesson-47.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 48,
+  "title": "DynamoDB & References",
+  "summary": "Two resources that know about each other. A DynamoDB table and an SQS queue whose name is *derived* from the table - the reference betwee...",
+  "file": "lessons/lesson-48.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 49,
+  "title": "Data Sources",
+  "summary": "Data sources read information Terraform does not manage - they never create anything. This lab reads who you are and where you run from t...",
+  "file": "lessons/lesson-49.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 50,
+  "title": "count & for_each",
+  "summary": "The same resource block, many instances. count and for_each are Terraform's two ways to repeat a resource - and they behave very differen...",
+  "file": "lessons/lesson-50.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 51,
+  "title": "Import",
+  "summary": "Import adopts a resource that already exists into Terraform state - without recreating it. This is the everyday rescue operation: someone...",
+  "file": "lessons/lesson-51.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 52,
+  "title": "Drift Detection",
+  "summary": "Drift is when real infrastructure changes outside Terraform. Someone tags a bucket by hand, an autoscaler resizes a pool, a console click...",
+  "file": "lessons/lesson-52.md",
+  "status": "published",
+  "chapter": 14
+ },
+ {
+  "id": 53,
+  "title": "Destroy & Cleanup",
+  "summary": "The last lab: destroy everything you created and verify the emulator is empty again. Cleanup is part of every lab - and with the emulator...",
+  "file": "lessons/lesson-53.md",
+  "status": "published",
+  "chapter": 14
  }
 ]

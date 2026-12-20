@@ -1,73 +1,136 @@
-### Terraform CLI Docs - `terraform refresh`
+### Terraform CLI Docs - `terraform apply`
 
-Docs: [https://www.terraform.io/docs/cli/commands/refresh.html](https://www.terraform.io/docs/cli/commands/refresh.html)
+Docs: [https://www.terraform.io/docs/cli/commands/apply.html](https://www.terraform.io/docs/cli/commands/apply.html)
 
 #### Notes
 
-- The `terraform refresh` command reads the current settings from all managed remote objects and updates the Terraform state to match.
-- This **won't modify** your real remote objects, but it **will modify** the the Terraform state.
-- This ensures Terraform has an accurate view of what is in the current environment.
-- You shouldn't typically need to use this command, because Terraform automatically performs the same refreshing actions as a part of creating a plan in both the `terraform plan` and `terraform apply` commands.
-- This command is here primarily for backward compatibility, but we don't recommend using it because it provides no opportunity to review the effects of the operation before updating the state.
+- The `terraform apply` command **executes the actions** proposed in a Terraform plan.
+- The most straightforward way to use `terraform apply` is to run it without any arguments at all, in which case **it will automatically create a new execution plan** (as if you had run terraform plan) and then prompt you to approve that plan, before taking the indicated actions.
+- Another way to use `terraform apply` is to pass it the filename of a **(pre) saved plan file** you created earlier with terraform plan `-out=...`, **in which case Terraform will apply the changes** in the plan without any confirmation prompt. This two-step workflow is primarily intended for when running Terraform in automation.
+- We can save the output of the plan to file and to use it with the `apply` command.
+- In the default case, **with no saved plan file**, terraform apply creates its own plan of action, in the same way that terraform plan would, in other words if we don't execute `terraform plan` prior to terraform apply and pass the plan file, terraform will execute `terraform plan` in any case.
 
-### 01. `terraform refresh` without exiting resources
+### 01. Run `terraform apply`
 
-```hcl
-$ terraform refresh
-╷
-│ Warning: Empty or non-existent state
-│
-│ There are currently no resources tracked in the state, so there is nothing to refresh.
-```
-
-### 02. Refresh existing resource
-
-- If there are no changes:
+- As mentioned above when executing `terraform apply` terraform will run `terraform plan` and will ask for out approval unless we added the `-auto-approve` flag
 
 ```hcl
-$ terraform refresh
-kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
-```
+$ terraform apply
 
-### 03. Create a change
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  + create
 
-- Lets create a change and than refresh
+Terraform will perform the following actions:
 
-```sh
-# Add label to the desired namespace
-kubectl label ns codewizard role=admin
-```
+  # kubernetes_namespace.codewizard_namespace will be created
+  + resource "kubernetes_namespace" "codewizard_namespace" {
+      + id = (known after apply)
 
-### 04. Refresh the changes
-
-- Refresh and check the changes
-
-```hcl
-$ terraform refresh
-
-kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
-```
-
-### 05. View the changes
-
-```hcl
-# use the `terraform state` command with the resource name to view the changes
-
-$ terraform state show kubernetes_namespace.codewizard_namespace
-
-# kubernetes_namespace.codewizard_namespace:
-resource "kubernetes_namespace" "codewizard_namespace" {
-    id = "codewizard"
-
-    metadata {
-        annotations      = {}
-        generation       = 0
-        labels           = {
-            "role" = "admin" <-------- Here is our change
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "codewizard"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
         }
-        name             = "codewizard"
-        resource_version = "903"
-        uid              = "922b6194-5870-4759-b94f-146785cd319b"
     }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value:
+```
+
+### 02. Usage
+
+- Examples:
+
+  | Command                                | Description                                                     |
+  | -------------------------------------- | --------------------------------------------------------------- |
+  | terraform apply -auto-approve          | Apply changes without being prompted to enter “yes”             |
+  | terraform apply plan.out               | Use the plan.out plan file to deploy infrastructure             |
+  | terraform apply -target=xxxx           | Only apply/deploy changes to the selected targeted resource     |
+  | terraform apply -var my_variable=value | Pass a variable via command-line while applying a configuration |
+
+### 03. Example
+
+```hcl
+Initializing the backend...
+
+Initializing provider plugins...
+
+The following providers do not have any version constraints in configuration,
+so the latest version was installed.
+
+To prevent automatic upgrades to new major versions that may contain breaking
+changes, it is recommended to add version = "..." constraints to the
+corresponding provider blocks in configuration, with the constraint strings
+suggested below.
+
+* provider.kubernetes: version = "~> 2.1"
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+
+### provider.tf
+provider "kubernetes" {
+  config_path    = "~/.kube/config"
+  config_context = "minikube"
 }
+
+### namespace.tf
+resource "kubernetes_namespace" "codewizard" {
+  metadata {
+    name = "05-apply"
+  }
+}
+
+$ terraform plan
+Refreshing Terraform state in-memory prior to plan...
+The refreshed state will be used to calculate this plan, but will not be
+persisted to local or remote state storage.
+
+------------------------------------------------------------------------
+
+An execution plan has been generated and is shown below.
+Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # kubernetes_namespace.codewizard will be created
+  + resource "kubernetes_namespace" "codewizard" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "05-apply"
+          + resource_version = (known after apply)
+          + self_link        = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+------------------------------------------------------------------------
+
+Note: You didn't specify an "-out" parameter to save this plan, so Terraform
+can't guarantee that exactly these actions will be performed if
+"terraform apply" is subsequently run.
+
+$ terraform apply -auto-approve
+kubernetes_namespace.codewizard: Creating...
+kubernetes_namespace.codewizard: Creation complete after 0s [id=05-apply]
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 ```

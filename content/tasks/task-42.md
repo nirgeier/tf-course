@@ -1,19 +1,25 @@
-# Guided Lab: terraform state mv, rm & replace
+# Guided Lab: Packer: Building Machine Images
 
 ## Before you start
-  - Work through the lesson material - a state file (local or remote) is required.
+  - Work through the lesson material - every step comes from the TerraformLabs lab.
+  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Labs/11-Packer>
+  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
 ## Scope
-  - Rename addresses with state mv and moved blocks
-  - Detach resources with state rm
-  - Re-point providers with state replace-provider
+  - Basic: build an alpine Docker image
+  - Customising the image: Dockerfile-style changes
+  - A real-world image: nginx
+  - Where Packer fits with Terraform
+  - Cleanup
 
 ## Exercises
-1. Run `terraform state list` and pick one resource.
-2. Rename it with `terraform state mv` (updating the .tf accordingly) and confirm the next plan is clean.
-3. Do the same rename declaratively with a `moved` block and compare the two workflows.
-4. Detach the resource with `terraform state rm` and verify Terraform stops managing it.
-5. Pull a state backup with `terraform state pull` before the next experiment.
+1. Work through "Basic: build an alpine Docker image" from the lesson and run it in your lab environment.
+2. Work through "Customising the image: Dockerfile-style changes" from the lesson and run it in your lab environment.
+3. Work through "A real-world image: nginx" from the lesson and run it in your lab environment.
+4. Work through "Where Packer fits with Terraform" from the lesson and run it in your lab environment.
+5. Work through "Cleanup" from the lesson and run it in your lab environment.
+6. Change one parameter in each step and predict the outcome before running it.
+7. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
-Finish comfortable moving resources between addresses without destroy/create churn.
+Finish with every documented step of the lab working in your environment.

@@ -1,17 +1,27 @@
-# Guided Lab: terraform force-unlock
+# Guided Lab: Best Practices & Common Mistakes
 
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
-  - A remote backend with locking (S3 + DynamoDB or equivalent).
+  - Lab files: <https://developer.hashicorp.com/terraform/tutorials/best-practices/security>
+  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
 ## Scope
-  - Recover from a stale state lock
+  - The golden rules
+  - Common mistakes (and the fix)
+  - Sensible defaults vs explicitness
+  - A project hygiene checklist
+  - Interview-frequency facts
+  - Keep practicing
 
 ## Exercises
-1. Start `terraform apply` with the remote backend and interrupt it mid-run (Ctrl-C).
-2. Reproduce the "Error acquiring the state lock" message with a second `terraform plan`.
-3. Copy the lock ID from the error and run `terraform force-unlock <ID>`.
-4. Run `terraform plan` again and confirm the state is healthy.
+1. Work through "The golden rules" from the lesson and run it in your lab environment.
+2. Work through "Common mistakes (and the fix)" from the lesson and run it in your lab environment.
+3. Work through "Sensible defaults vs explicitness" from the lesson and run it in your lab environment.
+4. Work through "A project hygiene checklist" from the lesson and run it in your lab environment.
+5. Work through "Interview-frequency facts" from the lesson and run it in your lab environment.
+6. Work through "Keep practicing" from the lesson and run it in your lab environment.
+7. Change one parameter in each step and predict the outcome before running it.
+8. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
-Finish able to recover a locked state safely.
+Finish with every documented step of the lab working in your environment.

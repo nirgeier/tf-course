@@ -1,171 +1,57 @@
-This lab covers Terraform's iteration and expression toolkit: the `count`
-meta-argument, `for_each`, dynamic blocks, and the built-in function library
-used to build real (and repeatable) infrastructure.
+## Terraform docs - `terraform apply` flags
 
-All samples run locally against the `local_file` / `local` providers - no
-cloud account required.
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/apply](https://developer.hashicorp.com/terraform/cli/commands/apply)
 
----
+#### Notes
 
-## 01. `count` - create N identical resources
+- `terraform apply` is where changes become real - the flags below control **what** gets applied and **whether you get asked**.
 
-The `count` meta-argument accepts a whole number and creates that many
-instances of the resource. Each instance gets a distinct object with a
-`count.index` attribute starting at 0:
-
-```hcl
-### This demo will create local files with a prefix counter index
-### https://registry.terraform.io/providers/hashicorp/local/latest/docs/resources/file
-resource "local_file" "counter_demo" {
-
-  # The count meta-argument creates that many instances of the resource.
-  # This `count` object has one attribute: `count.index` starting with 0
-  count = 3
-
-  # The content of the file
-  content = "Count index: ${count.index}"
-
-  # The file name to generate
-  filename = "${path.cwd}/counter-${count.index}.txt"
-}
-```
-
-Run it:
+## 01. `-auto-approve`: skip the confirmation
 
 ```sh
-terraform init
-terraform plan
-terraform apply -auto-approve
-ls counter-*.txt
+terraform apply -auto-approve    # no "Do you want to perform these actions?"
 ```
 
-> **Warning**
-> `count` indexes resources **positionally**. Removing an item in the middle
-> renumbers everything after it and forces destroy/recreate - which is the
-> main reason `for_each` exists.
+- Handy in sandboxes and scripts; **dangerous in production** - you skip the last human review of the plan.
+- Safer pattern: review the plan file first, then apply exactly it (approval is implicit because you applied the reviewed artifact):
 
----
+  ```sh
+  terraform plan -out=tfplan
+  terraform apply tfplan         # no prompt, but only what you reviewed
+  ```
 
-## 02. `count` with a variable
-
-Make the number of resources configurable instead of hardcoded:
-
-```hcl
-variable "number_of_files" {}
-
-resource "local_file" "demo1" {
-  count    = var.number_of_files
-  content  = count.index
-  filename = "${path.cwd}/demo-${count.index}.txt"
-}
-```
+## 02. `-target`: apply a subset
 
 ```sh
-terraform plan -var="number_of_files=5"
+terraform apply -target=kubernetes_namespace.demo
+terraform apply -target=module.network   # whole subtree
 ```
 
----
+- Applies only the addressed resource (and its dependencies) - an emergency tool for un-sticking a broken apply.
+- **Not** a normal workflow: `-target` can leave the configuration and state inconsistent. Fix the code instead, and re-run without `-target` as soon as possible.
 
-## 03. `count` + workspace
-
-Combine `count` with the current workspace to generate per-environment files
-(used later by the Workspaces lab):
-
-```hcl
-variable "number_of_files" {}
-
-resource "local_file" "demo1" {
-  count    = var.number_of_files
-  content  = count.index
-  filename = "${path.cwd}/${terraform.workspace}-${count.index}.txt"
-}
-```
+## 03. `-replace`: force recreation
 
 ```sh
-terraform workspace new dev
-terraform apply -var="number_of_files=1"
-terraform workspace new prod
-terraform apply -var="number_of_files=3"
-
+terraform apply -replace=aws_instance.web
+terraform apply -replace='module.pod[0].kubernetes_pod.this'
 ```
 
----
+- Marks a specific resource for recreation on the next apply - the surgical alternative to `-target` when one resource is wedged.
+- Prefer `terraform taint`-style replacement through code or `force-replace` provider arguments where available.
 
-## 04. `for_each` - iterate maps and sets
+## 04. Flags at a glance
 
-`for_each` iterates over a **map or set** and gives each instance a stable
-`each.key` / `each.value` pair:
+  | Flag                        | Effect                                    | When to use            |
+  | --------------------------- | ----------------------------------------- | ---------------------- |
+  | `-auto-approve`             | skip the confirmation prompt              | sandboxes, CI          |
+  | `tfplan` (saved plan)       | apply exactly the reviewed plan           | production, always     |
+  | `-target=ADDR`              | apply a subset of resources               | emergencies only       |
+  | `-replace=ADDR`             | recreate one resource                     | stuck resource         |
+  | `-refresh=false`            | skip the state refresh before planning    | huge states, CI speed  |
 
-```hcl
-locals {
-  file_names = ["aa", "b", "c", "a"]
-}
+## 05. Hands-On
 
-resource "local_file" "demo1" {
-
-  for_each = { for key, value in local.file_names : key => value }
-
-  content  = each.value
-  filename = "${path.cwd}/${each.key}.txt"
-}
-```
-
-> **Note**
-> Keys must be unique - `"a"` appears twice in the list above, so the
-> resulting map has only one `a` entry. That deduplication is exactly the
-> stability `count` lacks.
-
----
-
-## 05. Dynamic blocks
-
-`dynamic "block"` generates nested blocks from a collection. This AWS sample
-opens one `ingress` rule per entry of a map variable:
-
-```hcl
-variable "ports" {
-  type = map(list(string))
-  default = {
-    "22"  = ["127.0.0.1/32", "192.168.0.0/24"]
-    "443" = ["0.0.0.0/0"]
-  }
-}
-
-resource "aws_security_group" "example" {
-  name = "example" # can use expressions here
-
-  dynamic "ingress" {
-    for_each = var.ports
-    content {
-      from_port   = ingress.key
-      to_port     = ingress.key
-      cidr_blocks = ingress.value
-      protocol    = "tcp"
-    }
-  }
-}
-```
-
----
-
-## 06. Functions in the wild
-
-Terraform ships a rich function library. Handy everyday examples:
-
-```sh
-echo 'split(",", "foo,bar,baz")' | terraform console
-echo 'zipmap(["a","b"], [1,2])'  | terraform console
-echo 'merge({a=1}, {b=2})'       | terraform console
-```
-
-The `labs/13-FunctionsB` folder holds more advanced samples
-(`zipmap`, `file` from JSON/YAML).
-
----
-
-## 07. Cleanup
-
-```sh
-terraform destroy -auto-approve
-rm -f counter-*.txt demo-*.txt dev-*.txt prod-*.txt
-```
+1. Apply with `-auto-approve` in your sandbox and note the missing prompt.
+2. `terraform plan -out=tfplan`, then `terraform apply tfplan` - compare the safety of both flows.
+3. Break one resource on purpose and repair it with `terraform apply -replace=<address>`.

@@ -1,27 +1,31 @@
-# Guided Lab: Best Practices & Common Mistakes
+# Guided Lab: Functions: strings, collections & numbers
 
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
-  - Lab files: <https://developer.hashicorp.com/terraform/tutorials/best-practices/security>
+  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main>
   - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
 ## Scope
-  - The golden rules
-  - Common mistakes (and the fix)
-  - Sensible defaults vs explicitness
-  - A project hygiene checklist
-  - Interview-frequency facts
-  - Keep practicing
+  - Terraform docs - functions
+  - String functions
+  - Collection functions
+  - Numeric and math functions
+  - Encoding, crypto and type conversion
+  - Filesystem and template functions
+  - IP and CIDR functions
+  - Hands-On
 
 ## Exercises
-1. Work through "The golden rules" from the lesson and run it in your lab environment.
-2. Work through "Common mistakes (and the fix)" from the lesson and run it in your lab environment.
-3. Work through "Sensible defaults vs explicitness" from the lesson and run it in your lab environment.
-4. Work through "A project hygiene checklist" from the lesson and run it in your lab environment.
-5. Work through "Interview-frequency facts" from the lesson and run it in your lab environment.
-6. Work through "Keep practicing" from the lesson and run it in your lab environment.
-7. Change one parameter in each step and predict the outcome before running it.
-8. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
+1. Work through "Terraform docs - functions" from the lesson and run it in your lab environment.
+2. Work through "String functions" from the lesson and run it in your lab environment.
+3. Work through "Collection functions" from the lesson and run it in your lab environment.
+4. Work through "Numeric and math functions" from the lesson and run it in your lab environment.
+5. Work through "Encoding, crypto and type conversion" from the lesson and run it in your lab environment.
+6. Work through "Filesystem and template functions" from the lesson and run it in your lab environment.
+7. Work through "IP and CIDR functions" from the lesson and run it in your lab environment.
+8. Work through "Hands-On" from the lesson and run it in your lab environment.
+9. Change one parameter in each step and predict the outcome before running it.
+10. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
 Finish with every documented step of the lab working in your environment.

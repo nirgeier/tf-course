@@ -97,6 +97,54 @@ LESSON_PLAN = [
          SOURCES / "lesson-terraformer.md",   [("08-Terraformer", LABS / "08-Terraformer")]),
     (30, "Vault + Terraform: Secrets Management", None,
          SOURCES / "lesson-vault.md",         [("vault", HERE / "labs-src/vault")]),
+    # the Killercoda Terraform AWS Labs scenario, one lesson per step
+    (31, "AWS Emulator Setup",               None,
+         SOURCES / "lesson-aws-emulator-00.md", []),
+    (32, "First AWS Resource: S3",            None,
+         SOURCES / "lesson-aws-emulator-01.md", []),
+    (33, "Variables & Outputs: SQS",          None,
+         SOURCES / "lesson-aws-emulator-02.md", []),
+    (34, "DynamoDB & References",             None,
+         SOURCES / "lesson-aws-emulator-03.md", []),
+    (35, "Data Sources",                     None,
+         SOURCES / "lesson-aws-emulator-04.md", []),
+    (36, "count & for_each",                  None,
+         SOURCES / "lesson-aws-emulator-05.md", []),
+    (37, "Import",                           None,
+         SOURCES / "lesson-aws-emulator-06.md", []),
+    (38, "Drift Detection",                  None,
+         SOURCES / "lesson-aws-emulator-07.md", []),
+    (39, "Destroy & Cleanup",                None,
+         SOURCES / "lesson-aws-emulator-08.md", []),
+    # recovered CLI lessons (restored from the pre-regeneration commit)
+    (40, "terraform version",                 None,
+         SOURCES / "lesson-terraform-version.md",      []),
+    (41, "terraform fmt",                     None,
+         SOURCES / "lesson-terraform-fmt.md",          []),
+    (42, "terraform show",                    None,
+         SOURCES / "lesson-terraform-show.md",         []),
+    (43, "terraform output",                  None,
+         SOURCES / "lesson-terraform-output.md",       []),
+    (44, "terraform plan -destroy & -refresh-only", None,
+         SOURCES / "lesson-terraform-plan-modes.md",   []),
+    (45, "terraform apply: -auto-approve, -target & -replace", None,
+         SOURCES / "lesson-terraform-apply-flags.md",  []),
+    (46, "terraform state mv, rm & replace",   None,
+         SOURCES / "lesson-terraform-state-mv-rm.md",  []),
+    (47, "terraform console",                 None,
+         SOURCES / "lesson-terraform-console.md",      []),
+    (48, "terraform providers",               None,
+         SOURCES / "lesson-terraform-providers.md",    []),
+    (49, "terraform login & logout",          None,
+         SOURCES / "lesson-terraform-login.md",        []),
+    (50, "terraform force-unlock",            None,
+         SOURCES / "lesson-terraform-force-unlock.md", []),
+    (51, "Functions: strings, collections & numbers", None,
+         SOURCES / "lesson-terraform-functions-a.md",  []),
+    (52, "Functions: conditionals, try/can & conversions", None,
+         SOURCES / "lesson-terraform-functions-b.md",  []),
+    (53, "terraform data: data sources",       None,
+         SOURCES / "lesson-terraform-data.md",         []),
 ]
 
 # extra sections appended after the generated lesson body
@@ -115,6 +163,15 @@ LESSON_LINKS = {
     26: "https://developer.hashicorp.com/terraform/tutorials/best-practices/security",
     27: "https://github.com/kubesimplify/terraform-crash-course-2024",
     30: "https://developer.hashicorp.com/vault/docs",
+    31: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    32: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    33: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    34: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    35: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    36: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    37: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    38: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
+    39: "https://killercoda.com/codewizard/scenario/TerraformAWSLabs",
 }
 
 # challenge tasks: (title, source file, anchor lesson, extra note)
@@ -126,11 +183,14 @@ CHALLENGES = [
      "never commit them."),
 ]
 
+# lessons that are pure labs: no guided task is generated for them
+NO_TASKS = {31, 32, 33, 34, 35, 36, 37, 38, 39}
+
 CHAPTERS = [
-    (1, "Setup & Terraform CLI",              [1, 2, 3, 4]),
-    (2, "Core CLI Workflow",                  [5, 6, 7, 8]),
-    (3, "State, Import & Advanced CLI",       [9, 10, 11, 12]),
-    (4, "Variables, Functions & Loops",       [13, 14]),
+    (1, "Setup & Terraform CLI",              [1, 40, 41, 2, 3, 4]),
+    (2, "Core CLI Workflow",                  [5, 6, 7, 8, 42, 43, 44, 45]),
+    (3, "State, Import & Advanced CLI",       [9, 10, 46, 47, 11, 12, 48, 49, 50]),
+    (4, "Variables, Functions & Loops",       [13, 14, 51, 52, 53]),
     (5, "Workspaces & Modules",               [15, 16]),
     (6, "Backends & Templates",               [17, 18]),
     (7, "Kubernetes & Helm",                  [19, 20]),
@@ -140,7 +200,28 @@ CHAPTERS = [
     (11, "Capstone Project",                  [27]),
     (12, "Packer & Terraformer",              [28, 29]),
     (13, "Secrets Management with Vault",     [30]),
+    (14, "AWS Emulator Labs",                [31, 32, 33, 34, 35, 36, 37, 38, 39]),
 ]
+LESSON_TITLE = {lid: title for lid, title, *_ in LESSON_PLAN}
+
+# ------------------------------------------------- course order
+# Lesson ids follow the order the lessons appear in CHAPTERS (the course
+# order), not the order they were added to LESSON_PLAN - so a lesson can be
+# appended to the plan and inserted into a chapter without numbering gaps.
+_COURSE_ORDER = [lid for _, _, ids in CHAPTERS for lid in ids]
+assert sorted(_COURSE_ORDER) == sorted(lid for lid, *_ in LESSON_PLAN), \
+    "CHAPTERS must list every lesson exactly once"
+_NEW_ID = {old: new for new, old in enumerate(_COURSE_ORDER, 1)}
+LESSON_PLAN = sorted(
+    ((_NEW_ID[lid], title, readme, authored, copies)
+     for lid, title, readme, authored, copies in LESSON_PLAN))
+CHAPTERS = [(cid, ctitle, [_NEW_ID[lid] for lid in ids])
+            for cid, ctitle, ids in CHAPTERS]
+EXTRAS = {_NEW_ID[k]: v for k, v in EXTRAS.items()}
+LESSON_LINKS = {_NEW_ID[k]: v for k, v in LESSON_LINKS.items()}
+NO_TASKS = {_NEW_ID[k] for k in NO_TASKS}
+CHALLENGES = [(title, f, _NEW_ID[anchor], note)
+              for title, f, anchor, note in CHALLENGES]
 LESSON_TITLE = {lid: title for lid, title, *_ in LESSON_PLAN}
 
 # ---------------------------------------------------------------- helpers
@@ -291,6 +372,8 @@ def build():
                     shutil.copy2(f, lab_out / rel)
 
         # ---- guided task (platform house style)
+        if lid in NO_TASKS:
+            continue
         task_id += 1
         steps = h_titles(md)
         src_rel = None
@@ -363,8 +446,9 @@ def build():
                         "remote state and backends, templates, the Kubernetes "
                         "and Helm providers, debugging, drift, multiple "
                         "environments, testing, CI/CD, a capstone AWS project, "
-                        "plus Packer image building, Terraformer and Vault - "
-                        "every lesson is a lab you run, no cloud account required."),
+                        "plus Packer image building, Terraformer, Vault and the "
+                        "AWS emulator labs - every lesson is a lab you run, no "
+                        "cloud account required."),
             "email": "nirgeier@gmail.com",
             "headerImage": f"/courses/{COURSE}/images/header.svg",
             "lang": "en",
@@ -483,7 +567,7 @@ def check():
             ck("navigation start" not in txt and "Terraform Hands-on Repository" not in txt,
                f"{md.name}: no source boilerplate residue")
     guided = [t for t in tasks if t["title"].startswith("Guided")]
-    ck(len(guided) == n, f"one guided task per lesson ({len(guided)})")
+    ck(len(guided) == n - len(NO_TASKS), f"one guided task per lesson ({len(guided)})")
     for t in guided:
         body = (CONTENT / t["details"]).read_text()
         ck("## Exercises" in body and "## Goal" in body and "## Scope" in body,

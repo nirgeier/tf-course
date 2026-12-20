@@ -1,75 +1,84 @@
-### Terraform CLI Docs - `terraform apply`
+### Terraform CLI Docs - `terraform validate`
 
-Docs: [https://www.terraform.io/docs/cli/commands/apply.html](https://www.terraform.io/docs/cli/commands/apply.html)
+Docs: [https://www.terraform.io/docs/cli/commands/validate.html](https://www.terraform.io/docs/cli/commands/validate.html)
 
 #### Notes
 
-- The `terraform apply` command **executes the actions** proposed in a Terraform plan.
-- The most straightforward way to use `terraform apply` is to run it without any arguments at all, in which case **it will automatically create a new execution plan** (as if you had run terraform plan) and then prompt you to approve that plan, before taking the indicated actions.
-- Another way to use `terraform apply` is to pass it the filename of a **(pre) saved plan file** you created earlier with terraform plan `-out=...`, **in which case Terraform will apply the changes** in the plan without any confirmation prompt. This two-step workflow is primarily intended for when running Terraform in automation.
-- We can save the output of the plan to file and to use it with the `apply` command.
-- In the default case, **with no saved plan file**, terraform apply creates its own plan of action, in the same way that terraform plan would, in other words if we don't execute `terraform plan` prior to terraform apply and pass the plan file, terraform will execute `terraform plan` in any case.
+- The terraform validate command **validates the configuration files** in a directory, referring only to the configuration **and not accessing any remote services** such as remote state, provider APIs, etc.
+- Validate runs checks that verify whether a configuration is **syntactically valid** and **internally consistent**, regardless of any provided variables or existing state.
+- It is thus primarily useful for general verification of reusable modules, including correctness of attribute names and value types.
 
-### 01. Run `terraform apply`
+### 01. Basic usage: `terraform validate`
 
-- As mentioned above when executing `terraform apply` terraform will run `terraform plan` and will ask for out approval unless we added the `-auto-approve` flag
+- `terraform validate`: Confirms the Terraform file's syntax is correct
+- Execute this command to confirm the code (HCL syntax) is valid.
+  ```sh
+  terraform validate
+  ```
+- You should see the following output:
+  ```sh
+  # no error found
+  Success! The configuration is valid.
+  ```
 
-```hcl
-$ terraform apply
+### 02. output validation
 
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  + create
+- `terraform validate -json` will print out validation in a json format
 
-Terraform will perform the following actions:
+  Docs: [https://www.terraform.io/docs/cli/commands/validate.html#json-output-format](https://www.terraform.io/docs/cli/commands/validate.html#json-output-format)
 
-  # kubernetes_namespace.codewizard_namespace will be created
-  + resource "kubernetes_namespace" "codewizard_namespace" {
-      + id = (known after apply)
+  ```sh
+  $ terraform validate -json
+  {
+    "format_version": "0.1",
+    "valid": true,
+    "error_count": 0,
+    "warning_count": 0,
+    "diagnostics": []
+  }
+  ```
 
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "codewizard"
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
+### 03. Usage
 
-Plan: 1 to add, 0 to change, 0 to destroy.
+| Command                           | Description                                   |
+| --------------------------------- | --------------------------------------------- |
+| terraform fmt                     | Format code based upon HCL canonical standard |
+| terraform validate                | Validate code for syntax errors if any        |
+| terraform validate -json          | Print validate output as json                 |
+| terraform validate -backend=false | validate but skip backend validation          |
 
-Do you want to perform these actions?
-  Terraform will perform the actions described above.
-  Only 'yes' will be accepted to approve.
+### 04. Hands-On
 
-  Enter a value:
-```
+- Lets see it in action
 
-### 02. Usage
+#### 04.01. Valid content
+```sh
+# Create a k8s provider
+echo 'provider "kubernetes" {}' > k8s.tf
 
-- Examples:
+# Validate the file
+terraform validate
+Success! The configuration is valid.
 
-  | Command                                | Description                                                     |
-  | -------------------------------------- | --------------------------------------------------------------- |
-  | terraform apply -auto-approve          | Apply changes without being prompted to enter “yes”             |
-  | terraform apply plan.out               | Use the plan.out plan file to deploy infrastructure             |
-  | terraform apply -target=xxxx           | Only apply/deploy changes to the selected targeted resource     |
-  | terraform apply -var my_variable=value | Pass a variable via command-line while applying a configuration |
+# Create file which will not pass validation
+# No such provider `kubernetes2`
+echo 'provider "kubernetes2" {}' > k8s.tf
 
-### 03. Example
+# Validate the file
+terraform init
+terraform validate
 
-```hcl
+...
+
+provider "kubernetes" {
+  config_path = "~/.kube/config"
+}
+
 Initializing the backend...
 
 Initializing provider plugins...
-
-The following providers do not have any version constraints in configuration,
-so the latest version was installed.
-
-To prevent automatic upgrades to new major versions that may contain breaking
-changes, it is recommended to add version = "..." constraints to the
-corresponding provider blocks in configuration, with the constraint strings
-suggested below.
-
-* provider.kubernetes: version = "~> 2.1"
+- Reusing previous version of hashicorp/kubernetes from the dependency lock file
+- Using previously-installed hashicorp/kubernetes vX.X.X
 
 Terraform has been successfully initialized!
 
@@ -81,56 +90,42 @@ If you ever set or change modules or backend configuration for Terraform,
 rerun this command to reinitialize your working directory. If you forget, other
 commands will detect it and remind you to do so if necessary.
 
-### provider.tf
-provider "kubernetes" {
-  config_path    = "~/.kube/config"
-  config_context = "minikube"
-}
+*Success! The configuration is valid.*
+```
 
-### namespace.tf
-resource "kubernetes_namespace" "codewizard" {
-  metadata {
-    name = "05-apply"
-  }
-}
+#### 04.04. Invalid content
 
-$ terraform plan
-Refreshing Terraform state in-memory prior to plan...
-The refreshed state will be used to calculate this plan, but will not be
-persisted to local or remote state storage.
+```sh
+$ cat k8s.tf
+###
+### !!! There is "kubernetes2" provider (2023)
+### Not a valid tf file
+### 
+provider "kubernetes2" {}
 
-------------------------------------------------------------------------
+$ terraform validate
+╷
+│ Error: Missing required provider
+│ 
+│ This configuration requires provider registry.terraform.io/hashicorp/kubernetes2, but
+│ that provider isn't available. You may be able to install it automatically by running:
+│   terraform init
+╵
 
-An execution plan has been generated and is shown below.
-Resource actions are indicated with the following symbols:
-  + create
-
-Terraform will perform the following actions:
-
-  # kubernetes_namespace.codewizard will be created
-  + resource "kubernetes_namespace" "codewizard" {
-      + id = (known after apply)
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "05-apply"
-          + resource_version = (known after apply)
-          + self_link        = (known after apply)
-          + uid              = (known after apply)
-        }
+$ terraform validate -json
+{
+  "format_version": "1.0",
+  "valid": false,
+  "error_count": 1,
+  "warning_count": 0,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "summary": "Missing required provider",
+      "detail": "This configuration requires provider registry.terraform.io/hashicorp/kubernetes2, 
+                 but that provider isn't available. You may be able to install it automatically by running:
+                 terraform init"
     }
-
-Plan: 1 to add, 0 to change, 0 to destroy.
-
-------------------------------------------------------------------------
-
-Note: You didn't specify an "-out" parameter to save this plan, so Terraform
-can't guarantee that exactly these actions will be performed if
-"terraform apply" is subsequently run.
-
-$ terraform apply -auto-approve
-kubernetes_namespace.codewizard: Creating...
-kubernetes_namespace.codewizard: Creation complete after 0s [id=05-apply]
-
-Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+  ]
+}
 ```

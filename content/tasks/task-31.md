@@ -1,33 +1,27 @@
-# Challenge: K8S & Terraform
+# Guided Lab: Remote State & S3 Backends
 
-> Drills lesson 19 (Kubernetes Provider). Source: [TerraformLabs](https://github.com/nirgeier/TerraformLabs/blob/main). Exam-style challenge: cluster + Terraform deployment in one sitting.
+## Before you start
+  - Work through the lesson material - every step comes from the TerraformLabs lab.
+  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Samples/AWS-S3-Backend>
+  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
-### K8S & Terraform
+## Scope
+  - Why remote state?
+  - Bootstrap the state bucket first
+  - Switch the configuration to the S3 backend
+  - Consume another stack's state
+  - Backend best practices
+  - Cleanup
 
-  **The expected answer for this question**:
-  1. The tf file(s)
-  2. A script which will execute the terraform code along with the command which you used to test that the deployment and the service are working as expected.
-   
-  #### 1. Create K8S cluster
-  - Create **any** K8S cluster 
-    - If you are working on google console you can use minikube - simply by running the command (**minikube start**)
-    - You can also use any other K8S cluster for those task (Rancher, K3S, Kind etc)
+## Exercises
+1. Work through "Why remote state?" from the lesson and run it in your lab environment.
+2. Work through "Bootstrap the state bucket first" from the lesson and run it in your lab environment.
+3. Work through "Switch the configuration to the S3 backend" from the lesson and run it in your lab environment.
+4. Work through "Consume another stack's state" from the lesson and run it in your lab environment.
+5. Work through "Backend best practices" from the lesson and run it in your lab environment.
+6. Work through "Cleanup" from the lesson and run it in your lab environment.
+7. Change one parameter in each step and predict the outcome before running it.
+8. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
-  #### 2. Terraform 
-  -  Write a Terraform code which will contain the following components:
-  
-      | Component     | Description                                                                                           |
-      | ------------- | ----------------------------------------------------------------------------------------------------- |
-      | Variable file | Define input variables as required above, you can also add your own variables if you wish             |
-      | Namespace     | Namespace named "exam" (namespace should be set as input variable)                                    |
-      | Deployment    | Deploy nginx container (any version) [https://hub.docker.com/_/nginx](https://hub.docker.com/_/nginx) |
-      | Service       | port/target port should be defined as terraform `list` variable                                       |
-
-  -  Add ability to change the image version using the variable file
-  -  Create a service for the above deployment/pod
-  -  Verify that that the container is working
-
-  #### 3. Terraform and K8S 
-  - Deploy the resources to K8S cluster
-  - Verify that that the namespace exist
-  - Verify that your Container is running.
+## Goal
+Finish with every documented step of the lab working in your environment.

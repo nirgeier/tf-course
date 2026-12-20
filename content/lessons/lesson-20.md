@@ -1,232 +1,67 @@
-### Preface
+Sometimes a resource is healthy in the real world but you want Terraform to
+**rebuild it from scratch** - after a bad manual change, a moved certificate,
+or a corrupted disk. This lab covers forcing replacement, the legacy `taint`
+workflow, and the modern `-replace` flag.
 
-- In this tutorial we will be learning how can we user terraform to deploy helm chart ito our cluster.
+Official docs:
+<https://developer.hashicorp.com/terraform/cli/commands/apply#replace>
 
-### 01. Getting started
+---
 
-- For this part we will be using minikube & Helm
-- If you don't have minikube installed, got back to the first lab.
-- Start minikube: `minikube start --driver=virtualbox`
-- In this lab we will learn how to work with Helm chart
+## 01. Mark a resource for replacement (legacy `taint`)
 
-### 01.01. Create `main.tf`
+Historically Terraform had dedicated commands:
 
-- As mentioned previously, in Terraform we usually define a file names `main.tf` as our root module file.
-- Create `main.tf`
+```sh
 
-```hcl
-# Create the working directory for our first module
-mkdir codewizard-helm
+terraform taint kubernetes_namespace.codewizard_namespace
 
-# Switch to the demo directory
-cd codewizard-helm
-
-# Create the main terraform file
-touch main.rf
+# undo the taint without touching the resource
+terraform untaint kubernetes_namespace.codewizard_namespace
 ```
 
-### 02. Adding terraform code
+> **Warning**
+> `terraform taint` / `untaint` were **deprecated and removed** in modern
+> Terraform (1.9+). They still appear in older labs and articles - know them,
+> but use `-replace` instead.
 
-- As we know in order to work with terraform we need to use providers.
-- In this lab we will be using `Kubernetes` along with `Helm` as our providers
-- Lets add write the providers in our `main.tf`
+---
 
-### 02.01. Add provider `kubernetes`
+## 02. The modern way: `apply -replace`
 
-- Add the `kubernetes` provider with the following code:
+```sh
+# plan + apply a replacement of one resource instance
+terraform apply -replace="kubernetes_namespace.codewizard_namespace"
 
-  ```hcl
-  # Add the kubernetes provider
-  provider "kubernetes" {
-    # Set the minikbue context
-    # Tell Terraform that we are running our cluster under Minikube.
-    config_context_cluster = "minikube"
-
-    # Set the path to the kubeconfig
-    config_path = "~/.kube/config"
-  }
-  ```
-
-### 02.02. Add provider `helm`
-
-- Add the `helm` provider with the following code:
-  ```hcl
-  provider "helm" {
-    kubernetes {
-      config_path = "~/.kube/config"
-    }
-  }
-  ```
-
-### 02.03. Add namespace
-
-- Add the desired namespace resource
-
-  ```hcl
-  resource "kubernetes_namespace" "namespace_codewizard" {
-
-    # Set the metadata of the namespace
-    metadata {
-      # Set the desired namespace name
-      name = "codewizard"
-    }
-  }
-  ```
-
-### 02.04. Add the helm chart resource
-
-- Once we have configured the helm provider we need to add the helm chart
-- In terraform we will add a resource names `helm_release`
-- Add the following code to the `main.tf`
-
-  ```hcl
-  resource "helm_release" "local_helm"{
-    # The name of the chart
-    name  = "codewizard-helm"
-
-    # The path to the helm chart
-    chart = "./codewizard-helm"
-  }
-  ```
-
-## 03. Run terraform
-
-### 03.01. terraform init
-
-```hcl
-$ terraform init
-
-Initializing the backend...
-
-Initializing provider plugins...
-- Checking for available provider plugins...
-- Downloading plugin for provider "helm" (hashicorp/helm) 2.1.1...
-
-...
-
-* provider.helm: version = "~> 2.1"
-* provider.kubernetes: version = "~> 2.1"
-
-...
-
-Terraform has been successfully initialized!
-
-You may now begin working with Terraform. Try running "terraform plan" to see
-any changes that are required for your infrastructure. All Terraform commands
-should now work.
+# or preview only
+terraform plan -replace="kubernetes_namespace.codewizard_namespace"
 ```
 
-### 03.02. terraform validate
+`-replace` can be repeated, and also accepts an address with an index for
+`count`/`for_each` resources:
 
-- Lets validate that our tf files are valid
-  ```hcl
-  $ terraform validate
-  Success! The configuration is valid.
-  ```
-
-### 03.04. terraform plan
-
-```hcl
-$ terraform plan
-
-Refreshing Terraform state in-memory prior to plan...
-The refreshed state will be used to calculate this plan, but will not be
-persisted to local or remote state storage.
-
-------------------------------------------------------------------------
-
-An execution plan has been generated and is shown below.
-Resource actions are indicated with the following symbols:
-  + create
-
-Terraform will perform the following actions:
-
-  # helm_release.local_helm will be created
-  + resource "helm_release" "local_helm" {
-      + atomic                     = false
-      + chart                      = "./codewizard-helm"
-      + cleanup_on_fail            = false
-      + create_namespace           = false
-      + dependency_update          = false
-      + disable_crd_hooks          = false
-      + disable_openapi_validation = false
-      + disable_webhooks           = false
-      + force_update               = false
-      + id                         = (known after apply)
-      + lint                       = false
-      + manifest                   = (known after apply)
-      + max_history                = 0
-      + metadata                   = (known after apply)
-      + name                       = "codewizard-helm"
-      + namespace                  = "codewizard"
-      + recreate_pods              = false
-      + render_subchart_notes      = true
-      + replace                    = false
-      + reset_values               = false
-      + reuse_values               = false
-      + skip_crds                  = false
-      + status                     = "deployed"
-      + timeout                    = 300
-      + verify                     = false
-      + version                    = "0.1.0"
-      + wait                       = true
-    }
-
-  # kubernetes_namespace.namespace_codewizard will be created
-  + resource "kubernetes_namespace" "namespace_codewizard" {
-      + id = (known after apply)
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "codewizard"
-          + resource_version = (known after apply)
-          + self_link        = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-Plan: 2 to add, 0 to change, 0 to destroy.
+```sh
+terraform apply -replace='local_file.counter_demo[1]'
 ```
 
-### 03.03. terraform apply
+---
 
-- Lets skip 'terraform plan` since terraform will run terraform whenever we run terraform apply
-- In order to skip the approval we will add the `-auto-approve` flag the apply command
+## 03. What happens during a replacement
 
-  ```hcl
-  $ terraform apply -auto-approve
+1. Terraform plans a **destroy + create** for that single resource.
+2. `create_before_destroy` (if set in the resource lifecycle) keeps the old
+   instance alive until the new one is ready.
+3. Dependents of the replaced resource are also re-evaluated.
 
-  kubernetes_namespace.namespace_codewizard: Creating...
-  kubernetes_namespace.namespace_codewizard: Creation complete after 0s [id=codewizard]
-  helm_release.local_helm: Creating...
-  helm_release.local_helm: Creation complete after 2s [id=codewizard-helm]
+---
 
-  Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
-  ```
+## 04. Verify and clean up
 
-### 04. Verify that all resources have been created
+```sh
+terraform plan          # should show "No changes"
+terraform state list    # resource still present, freshly created
+```
 
-- Lets verify that the terraform created the resources:
-
-  ```sh
-  kubectl get all -n codewizard
-
-  NAME                                   READY          STATUS        RESTARTS            AGE
-  pod/codewizard-helm-5585fdc585-pj4cg   1/1            Running       0                   80s
-
-  NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
-  service/codewizard-helm   ClusterIP   10.100.63.188   <none>        80/TCP              80s
-
-  NAME                                  READY           UP-TO-DATE    AVAILABLE           AGE
-  deployment.apps/codewizard-helm       1/1             1             1                   80s
-
-  NAME                                                  DESIRED       CURRENT     READY   AGE
-  replicaset.apps/codewizard-helm-5585fdc585            1             1           1       80s
-  ```
-
-### 05. Cleanup
-
-- Delete all the created resources
-  ```hcl
-  terraform destroy -auto-approve
-  ```
+> **Note**
+> If you only want Terraform to *stop managing* a resource without deleting
+> it, use `terraform state rm` - that is the opposite of tainting.

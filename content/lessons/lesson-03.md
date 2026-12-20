@@ -1,234 +1,37 @@
-### Terraform CLI Docs - `terraform get`
+## Terraform CLI docs - `terraform fmt`
 
-Docs: [https://www.terraform.io/cli/commands/get](https://www.terraform.io/cli/commands/get)
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt)
 
 #### Notes
 
-- The `terraform get` command is used to **download and update** modules mentioned in the **root** module.
-- The modules are downloaded into a .terraform subdirectory of the current working directory
+- The `terraform fmt` command rewrites configuration files to a canonical format and style.
+- Formatting is not cosmetic: aligned arguments make diffs readable and `git blame` points at real changes.
 
-### 01. Hand-On
-
-#### 01.01. Empty modules
-
-- First we will "get" folder without any modules
+## 01. Format in place
 
 ```sh
-# Init an empty folder
-terraform init
-
-### Output
-# Terraform initialized in an empty directory!
-#
-# The directory has no Terraform configuration files.
-# You may begin working with Terraform immediately by
-# creating Terraform configuration files.
-
-# "Download" the modules, in this case it will be empty
-terraform get
-
-#
-tree -a
-
-# .
-# └── .terraform
-#     └── modules
-#         └── modules.json
+terraform fmt          # rewrite all .tf files in the directory
+terraform fmt -recursive   # include subdirectories (modules)
 ```
 
-#### 01.02. With Modules
+- Run it after every edit - or better, let your editor run it on save.
+
+## 02. Check without writing
 
 ```sh
-# Create a module to use.
-# In this demo we will use Consul as our module
-cat <<EOF > module.tf
-module "consul" {
-  source  = "hashicorp/consul/aws"
-}
-EOF
-
-# Init an empty folder or use the existing one
-terraform init
-
-# Download the module
-terraform get
+terraform fmt -check            # exit code 1 when any file is unformatted
+terraform fmt -check -diff      # show the diff of what would change
+terraform fmt -list=true        # print the files that would change
 ```
 
-#### 01.03. Output
+- `-check` is the mode for CI: a pipeline step that fails when code is not formatted keeps the style enforced automatically.
 
-```sh
-# Create a module to use.
-# In this demo we will use Consul as our module
-module "consul" {
-  source = "hashicorp/consul/aws"
-}
+## 03. What fmt changes
 
-Initializing the backend...
-Initializing modules...
+- two-space indentation, aligned `=` inside blocks
+- one blank line between top-level arguments and blocks
+- sorted argument order inside `provider` and `terraform` blocks is **not** changed - fmt only fixes layout, never semantics
 
-Initializing provider plugins...
-- Reusing previous version of hashicorp/aws from the dependency lock file
-- Using previously-installed hashicorp/aws v4.62.0
+## 04. Hands-On
 
-Terraform has been successfully initialized!
-
-You may now begin working with Terraform. Try running "terraform plan" to see
-any changes that are required for your infrastructure. All Terraform commands
-should now work.
-
-If you ever set or change modules or backend configuration for Terraform,
-rerun this command to reinitialize your working directory. If you forget, other
-commands will detect it and remind you to do so if necessary.
-.
-├── .terraform
-│   ├── modules
-│   │   ├── consul
-│   │   │   ├── .circleci
-│   │   │   │   └── config.yml
-│   │   │   ├── .git
-│   │   │   │   ├── HEAD
-│   │   │   │   ├── config
-│   │   │   │   ├── description
-│   │   │   │   ├── hooks
-│   │   │   │   │   ├── applypatch-msg.sample
-│   │   │   │   │   ├── commit-msg.sample
-│   │   │   │   │   ├── fsmonitor-watchman.sample
-│   │   │   │   │   ├── post-update.sample
-│   │   │   │   │   ├── pre-applypatch.sample
-│   │   │   │   │   ├── pre-commit.sample
-│   │   │   │   │   ├── pre-merge-commit.sample
-│   │   │   │   │   ├── pre-push.sample
-│   │   │   │   │   ├── pre-rebase.sample
-│   │   │   │   │   ├── pre-receive.sample
-│   │   │   │   │   ├── prepare-commit-msg.sample
-│   │   │   │   │   ├── push-to-checkout.sample
-│   │   │   │   │   └── update.sample
-│   │   │   │   ├── index
-│   │   │   │   ├── info
-│   │   │   │   │   └── exclude
-│   │   │   │   ├── logs
-│   │   │   │   │   ├── HEAD
-│   │   │   │   │   └── refs
-│   │   │   │   │       ├── heads
-│   │   │   │   │       │   └── master
-│   │   │   │   │       └── remotes
-│   │   │   │   │           └── origin
-│   │   │   │   │               └── HEAD
-│   │   │   │   ├── objects
-│   │   │   │   │   ├── info
-│   │   │   │   │   └── pack
-│   │   │   │   │       ├── pack-c5b19f0a8ee04c0b14927474c4cf25ed96b6a635.idx
-│   │   │   │   │       └── pack-c5b19f0a8ee04c0b14927474c4cf25ed96b6a635.pack
-│   │   │   │   ├── packed-refs
-│   │   │   │   └── refs
-│   │   │   │       ├── heads
-│   │   │   │       │   └── master
-│   │   │   │       ├── remotes
-│   │   │   │       │   └── origin
-│   │   │   │       │       └── HEAD
-│   │   │   │       └── tags
-│   │   │   ├── .gitignore
-│   │   │   ├── .pre-commit-config.yaml
-│   │   │   ├── CODEOWNERS
-│   │   │   ├── CONTRIBUTING.md
-│   │   │   ├── LICENSE
-│   │   │   ├── NOTICE
-│   │   │   ├── README.md
-│   │   │   ├── _ci
-│   │   │   │   ├── publish-amis-in-new-account.md
-│   │   │   │   └── publish-amis.sh
-│   │   │   ├── _docs
-│   │   │   │   ├── architecture.png
-│   │   │   │   ├── consul-ui-screenshot.png
-│   │   │   │   └── package-managers.md
-│   │   │   ├── examples
-│   │   │   │   ├── README.md
-│   │   │   │   ├── consul-ami
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   └── consul.json
-│   │   │   │   ├── consul-examples-helper
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   └── consul-examples-helper.sh
-│   │   │   │   ├── example-with-custom-asg-role
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   ├── outputs.tf
-│   │   │   │   │   ├── user-data-client.sh
-│   │   │   │   │   ├── user-data-server.sh
-│   │   │   │   │   └── variables.tf
-│   │   │   │   ├── example-with-encryption
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   ├── outputs.tf
-│   │   │   │   │   ├── packer
-│   │   │   │   │   │   ├── README.md
-│   │   │   │   │   │   ├── ca.crt.pem
-│   │   │   │   │   │   ├── consul-with-certs.json
-│   │   │   │   │   │   ├── consul.crt.pem
-│   │   │   │   │   │   └── consul.key.pem
-│   │   │   │   │   ├── user-data-client.sh
-│   │   │   │   │   ├── user-data-server.sh
-│   │   │   │   │   └── variables.tf
-│   │   │   │   └── root-example
-│   │   │   │       ├── README.md
-│   │   │   │       ├── user-data-client.sh
-│   │   │   │       └── user-data-server.sh
-│   │   │   ├── main.tf
-│   │   │   ├── modules
-│   │   │   │   ├── README.md
-│   │   │   │   ├── consul-client-security-group-rules
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   └── variables.tf
-│   │   │   │   ├── consul-cluster
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   ├── outputs.tf
-│   │   │   │   │   └── variables.tf
-│   │   │   │   ├── consul-iam-policies
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   └── variables.tf
-│   │   │   │   ├── consul-security-group-rules
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   ├── main.tf
-│   │   │   │   │   └── variables.tf
-│   │   │   │   ├── install-consul
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   └── install-consul
-│   │   │   │   ├── install-dnsmasq
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   └── install-dnsmasq
-│   │   │   │   ├── run-consul
-│   │   │   │   │   ├── README.md
-│   │   │   │   │   └── run-consul
-│   │   │   │   └── setup-systemd-resolved
-│   │   │   │       ├── README.md
-│   │   │   │       └── setup-systemd-resolved
-│   │   │   ├── outputs.tf
-│   │   │   ├── test
-│   │   │   │   ├── README.md
-│   │   │   │   ├── aws_helpers.go
-│   │   │   │   ├── consul_cluster_test.go
-│   │   │   │   ├── consul_cluster_with_custom_asg_role_test.go
-│   │   │   │   ├── consul_cluster_with_encryption_test.go
-│   │   │   │   ├── consul_enterprise_test.go
-│   │   │   │   ├── consul_helpers.go
-│   │   │   │   ├── go.mod
-│   │   │   │   ├── go.sum
-│   │   │   │   └── terratest_helpers.go
-│   │   │   └── variables.tf
-│   │   └── modules.json
-│   └── providers
-│       └── registry.terraform.io
-│           └── hashicorp
-│               └── aws
-│                   └── 4.62.0
-│                       └── darwin_amd64
-│                           └── terraform-provider-aws_v4.62.0_x5
-├── .terraform.lock.hcl
-└── module.tf
-
-46 directories, 103 files
-
-```
+- Deliberately mangle a `.tf` file (extra spaces, missing indentation), run `terraform fmt -check -diff`, then `terraform fmt` and confirm the diff disappears.

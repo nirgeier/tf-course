@@ -1,82 +1,118 @@
-The habits that separate a Terraform beginner from a professional - the
-checklist from the ProgrammingKnowledge full course ("best practices and
-common mistakes"), condensed into rules you can apply today.
+## Terraform docs - functions
 
----
+Docs: [https://developer.hashicorp.com/terraform/language/functions](https://developer.hashicorp.com/terraform/language/functions)
 
-## 01. The golden rules
+#### Notes
 
-1. **Always `plan` before `apply`** - and read the plan. A plan with
-   `destroy` you didn't expect is the course's most important warning sign.
-2. **Never commit state** - `*.tfstate` can contain secrets in plaintext;
-   keep it in a remote backend with locking (lesson 17).
-3. **Never hardcode** values that change - regions, sizes, names, counts
-   belong in variables with sensible defaults.
-4. **Pin versions** - `required_version` and provider constraints in
-   `versions.tf`; commit `.terraform.lock.hcl` for exact reproducibility.
-5. **One file per concern** - `main.tf`, `variables.tf`, `outputs.tf`,
-   `providers.tf`, `versions.tf` (see `templates/` in this course).
-6. **Use modules** the moment a folder is reused twice.
-7. **Least privilege** - the Terraform credential should only touch what
-   the stack needs.
+- Terraform ships a large built-in function library: strings, collections, numbers, encoding, filesystem and IP/CIDR math.
+- This lab drills the everyday families with runnable `terraform console` one-liners - everything here can be rehearsed in the console lab (18) before it goes into configuration.
 
----
-
-## 02. Common mistakes (and the fix)
-
-| Mistake                                | Fix                                        |
-| -------------------------------------- | ------------------------------------------ |
-| `terraform apply` without reading plan | `plan` first; `-out=tfplan` for big changes |
-| State committed to Git                  | `.gitignore` + remote backend               |
-| Hardcoded AMI IDs / instance sizes      | variables + `.tfvars` per environment       |
-| Editing state by hand                   | `terraform state` commands or `-replace`    |
-| Giant single state for the whole company| split into per-stack states, share outputs  |
-| `count` for everything                  | `for_each` with stable keys (lesson 14)     |
-| Secrets in `.tf` files                  | secret managers / Vault, `sensitive = true` |
-| No locking in a team                    | S3+DynamoDB / Terraform Cloud backend       |
-
----
-
-## 03. Sensible defaults vs explicitness
+## 01. String functions
 
 ```hcl
-variable "environment" {
-  description = "Deployment environment"
-  type        = string
-  default     = "dev"          # safe default...
-
-  validation {                 # ...but enforce the contract
-    condition     = contains(["dev", "staging", "prod"], var.environment)
-    error_message = "environment must be dev, staging or prod."
-  }
-}
+> upper("terraform")                      # "TERRAFORM"
+> lower("TERRAFORM")                      # "terraform"
+> title("hello world")                    # "Hello World"
+> trimspace("  padded  ")                 # "padded"
+> replace("a-b-c", "-", "/")              # "a/b/c"
+> split(",", "a,b,c")                     # ["a", "b", "c"]
+> join("-", ["a", "b", "c"])              # "a-b-c"
+> format("instance-%03d", 7)              # "instance-007"
+> formatlist("%s.example.com", ["a","b"]) # ["a.example.com", "b.example.com"]
+> substr("terraform", 0, 4)               # "terr"
+> regex("[0-9]+", "v1.2.3")               # ["1", "2", "3"] - wait: first match
+> regexall("[0-9]+", "v1.2.3")            # ["1", "2", "3"] - all matches
 ```
 
----
+- `format`/`formatlist` are printf-style: `%s` string, `%d` number, `%03d` zero-padded.
+- `regex` returns the first match as a list; `regexall` returns every match - a classic gotcha.
 
-## 04. A project hygiene checklist
+## 02. Collection functions
 
-- [ ] `terraform fmt -check -recursive` passes
-- [ ] `terraform validate` passes
-- [ ] `.gitignore` covers `.terraform/`, `*.tfstate*`, `*.tfvars`
-- [ ] `versions.tf` pins Terraform + providers
-- [ ] Remote backend with locking configured
-- [ ] No credentials anywhere in the repo
-- [ ] README explains how to run the stack
-- [ ] `destroy` tested in a sandbox before touching real environments
+```hcl
+> length(["a", "b", "c"])                 # 3
+> length({ a = 1, b = 2 })               # 2 (keys)
+> keys({ b = 2, a = 1 })                  # ["a", "b"] - sorted
+> values({ b = 2, a = 1 })                # [2, 1] - in key order
+> merge({ a = 1 }, { b = 2 })             # { a = 1, b = 2 }
+> lookup({ a = 1 }, "b", "fallback")     # "fallback" - safe map access
+> contains(["a", "b"], "a")               # true
+> index(["a", "b"], "b")                  # 1
+> distinct(["a", "a", "b"])               # ["a", "b"]
+> flatten([[1, 2], [3]])                  # [1, 2, 3]
+> slice(["a","b","c","d"], 1, 3)          # ["b", "c"] - end exclusive
+> sort(["c", "a", "b"])                   # ["a", "b", "c"]
+> reverse([1, 2, 3])                      # [3, 2, 1]
+> setproduct(["a","b"], [1,2])            # [["a",1],["a",2],["b",1],["b",2]]
+> zipmap(["a","b"], [1,2])                # { a = 1, b = 2 }
+```
 
----
+- `lookup(map, key, default)` never errors on a missing key - prefer it over `map[key]` when the key may be absent.
+- `setproduct` is the generator behind "every zone x every instance type" matrices.
 
-## 05. Interview-frequency facts
+## 03. Numeric and math functions
 
-The same checklist doubles as Terraform Associate exam prep: what state is
-for, why locking exists, `for_each` vs `count`, workspace isolation,
-`import`, plan files, and the difference between `refresh` and `apply
--refresh-only`.
+```hcl
+> max(1, 5, 3)                            # 5
+> min(1, 5, 3)                            # 1
+> ceil(1.2)                               # 2
+> floor(1.8)                              # 1
+> abs(-3)                                 # 3
+> pow(2, 10)                              # 1024
+> parseint("42", 10)                      # 42
+> parseint("ff", 16)                      # 255 - hex!
+> element(["a","b","c"], 1)               # "b" - wraps around on overflow
+```
 
----
+- `element(list, i)` wraps: index 3 of a 2-item list is item 1, not an error - handy for round-robin patterns, dangerous when you expect bounds checks.
 
-## 06. Keep practicing
+## 04. Encoding, crypto and type conversion
 
-Run the checklist against `templates/` - every item should pass. Then walk
-the capstone project (lesson 27) end to end.
+```hcl
+> base64encode("hello")                   # "aGVsbG8="
+> base64decode("aGVsbG8=")               # "hello"
+> jsonencode({ a = 1 })                   # "{\"a\":1}"
+> jsondecode("{\"a\":1}")                 # { a = 1 }
+> yamldecode("a: 1\n")                    # { a = 1 }
+> jsonencode([for i in [1,2] : i])       # "[1,2]"
+> tostring(42)                            # "42"
+> tonumber("42")                          # 42
+> tolist(["a"])                           # ["a"] - already a list
+> toset(["a", "a"])                       # ["a"] - deduplicated set
+> tomap({ a = 1 })                        # { a = 1 }
+```
+
+- Conversion direction matters: `for_each` needs map/set - `toset(var.list)` turns a list into a stable-keyed set.
+- `jsonencode`/`jsondecode` are the bridge to user_data scripts and API payloads.
+
+## 05. Filesystem and template functions
+
+```hcl
+> file("data.json")                       # raw contents of a file
+> fileexists("data.json")                 # true/false - guard before file()
+> fileset("${path.module}/conf", "*.tf")  # list files matching a glob
+> templatefile("user_data.tftpl", { n = 1 })   # render a template
+> path.module                             # directory of the current module
+> path.cwd                                # where you ran terraform
+```
+
+- `file()` on a missing path fails the whole plan - pair it with `fileexists()` or `try()` (lab 27).
+
+## 06. IP and CIDR functions
+
+```hcl
+> cidrsubnet("10.0.0.0/16", 8, 3)         # "10.0.3.0/24"
+> cidrsubnet("10.0.0.0/16", 8, 200)       # more subnets than /24s: works
+> cidrhost("10.0.0.0/24", 5)              # "10.0.0.5"
+> cidrnetmask("10.0.0.0/24")              # "255.255.255.0"
+> cidrcontains("10.0.0.0/16", "10.0.5.9") # true
+```
+
+- The backbone of "compute every subnet from one VPC CIDR" - combine with `for_each` over `var.azs` to build a whole network in a few lines.
+
+## 07. Hands-On
+
+1. In `terraform console`, evaluate one expression from each section.
+2. Build a subnet list for three AZs from `10.0.0.0/16` with `cidrsubnet` + `for`.
+3. Use `zipmap` to turn a list of names and a list of ports into a map, then feed it to a `for_each`.
+4. Read a JSON file with `file` + `jsondecode` and pull one value out.

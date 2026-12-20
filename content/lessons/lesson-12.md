@@ -1,67 +1,49 @@
-Sometimes a resource is healthy in the real world but you want Terraform to
-**rebuild it from scratch** - after a bad manual change, a moved certificate,
-or a corrupted disk. This lab covers forcing replacement, the legacy `taint`
-workflow, and the modern `-replace` flag.
+## Terraform CLI docs - `terraform output`
 
-Official docs:
-<https://developer.hashicorp.com/terraform/cli/commands/apply#replace>
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/output](https://developer.hashicorp.com/terraform/cli/commands/output)
 
----
+#### Notes
 
-## 01. Mark a resource for replacement (legacy `taint`)
+- The `terraform output` command is a convenient way to inspect [outputs](https://developer.hashicorp.com/terraform/language/values/outputs) from your configuration or state file.
 
-Historically Terraform had dedicated commands:
+## 01. List and read outputs
 
 ```sh
-
-terraform taint kubernetes_namespace.codewizard_namespace
-
-# undo the taint without touching the resource
-terraform untaint kubernetes_namespace.codewizard_namespace
+terraform output               # all outputs of the current state
+terraform output <NAME>        # a single output, raw string if possible
+terraform output -json         # all outputs as JSON
+terraform output -json <NAME>  # one output as JSON
 ```
 
-> **Warning**
-> `terraform taint` / `untaint` were **deprecated and removed** in modern
-> Terraform (1.9+). They still appear in older labs and articles - know them,
-> but use `-replace` instead.
+- Outputs are the contract between configurations: other stacks and scripts consume them instead of scraping state.
 
----
-
-## 02. The modern way: `apply -replace`
+## 02. Outputs from a saved plan
 
 ```sh
-# plan + apply a replacement of one resource instance
-terraform apply -replace="kubernetes_namespace.codewizard_namespace"
-
-# or preview only
-terraform plan -replace="kubernetes_namespace.codewizard_namespace"
+terraform plan -out=tfplan
+terraform show tfplan          # shows outputs that WILL exist
+terraform apply tfplan
+terraform output               # shows outputs that DO exist
 ```
 
-`-replace` can be repeated, and also accepts an address with an index for
-`count`/`for_each` resources:
+- Before the first apply there is no state, so review planned outputs through the plan file.
 
-```sh
-terraform apply -replace='local_file.counter_demo[1]'
+## 03. Declaring outputs
+
+```hcl
+output "cluster_endpoint" {
+  description = "Endpoint for the cluster"
+  value       = aws_eks_cluster.main.endpoint
+  sensitive   = true   # hides the value from plain output
+}
 ```
 
----
+  | Command                    | Description                                  |
+  | -------------------------- | -------------------------------------------- |
+  | `terraform output`         | human-readable listing                       |
+  | `terraform output -json`   | JSON listing - ideal for `jq`                |
+  | `terraform output -raw`    | just the value, no formatting (script use)   |
 
-## 03. What happens during a replacement
+## 04. Hands-On
 
-1. Terraform plans a **destroy + create** for that single resource.
-2. `create_before_destroy` (if set in the resource lifecycle) keeps the old
-   instance alive until the new one is ready.
-3. Dependents of the replaced resource are also re-evaluated.
-
----
-
-## 04. Verify and clean up
-
-```sh
-terraform plan          # should show "No changes"
-terraform state list    # resource still present, freshly created
-```
-
-> **Note**
-> If you only want Terraform to *stop managing* a resource without deleting
-> it, use `terraform state rm` - that is the opposite of tainting.
+- Add two outputs to the lab configuration, apply, then read them with `terraform output`, `terraform output -json | jq -r 'keys[]'` and `terraform output -raw`.

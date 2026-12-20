@@ -1,107 +1,187 @@
-Terraformer (`GoogleCloudPlatform/terraformer`) does the reverse of
-`terraform apply`: it reads infrastructure that already exists and generates
-the matching `.tf` files and `terraform.tfstate` for it. That is how
-brownfield resources come under Terraform management without being
-recreated by hand.
+### Terraform CLI Docs - `terraform workspace`
 
-```
-existing cloud / cluster resources
-        |
-        v
-terraformer import <provider> --resources=<type>
-        |
-        v
-generated/  (HCL files + terraform.tfstate)
-        |
-        v
-review -> terraform init -> terraform plan (expect: no changes)
-```
+- [Official docs](https://www.terraform.io/language/state/workspaces)
 
-## 01. Install
+### Pre-Requirements
 
-The lab ships `demo.sh` with the install steps:
+- In order to be able to work with localhost we need to set the `kubeapi` port so terraform will be able to use it.
 
 ```sh
-
-export PROVIDER={all,google,aws,kubernetes}
-
-# Download Terraformer
-curl -LO https://github.com/GoogleCloudPlatform/terraformer/releases/download/0.8.21/terraformer-all-darwin-amd64
-
-# Make it executable
-chmod +x terraformer-all-darwin-amd64
-
-# Put it on the PATH
-mkdir -p /usr/local/bin/terraformer
-sudo mv terraformer-all-darwin-amd64 /usr/local/bin/terraformer/
-
-terraformer --version
+# Set the desired port for kubeapi.
+# This port will be set under the kubernetes provider
+# We will set the same port in the main.tf as well (34567 in this sample)
+kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
 ```
 
-Notes:
-
-- Provider-specific builds exist too (`terraformer-aws`,
-  `terraformer-kubernetes`, ...) and are smaller than the `all` bundle.
-- The release name embeds the OS and architecture (`darwin-amd64` here) -
-  pick the one that matches your machine.
-
-## 02. Import Kubernetes namespaces
-
-The demo imports Kubernetes namespaces:
+- The sample `main.tf`
 
 ```sh
-terraformer import kubernetes --resources=namespaces
+# Add the kubernetes provider
+provider "kubernetes" {
+  # Set the minikbue context
+  # Tell Terraform that we are running our cluster under Minikube.
+  config_context_cluster = "minikube"
+
+  # Set the path to the kubeconfig
+  config_path = "~/.kube/config"
+
+  # We need to set this port or the import might fail
+  # This is the same port as we defined for the proxy few lines above
+  host = "http://localhost:34567"
+}
+
+# Define a "New" namespace resource
+resource "kubernetes_namespace" "codewizard_namespace" {
+
+  # Set the desired namespace
+  metadata{
+    name = "codewizard"
+  }
+}
 ```
 
-Terraformer talks to the same cluster `kubectl` already points at (the
-current kubeconfig context), and writes its output under `generated/`:
+### 01. `terraform workspace`
 
-```
-generated/
-  kubernetes/
-    namespaces/
-      namespace.tf
-      terraform.tfstate
-```
+Docs: [`terraform workspace`](https://www.terraform.io/docs/language/state/workspaces.html)
 
-`--resources=` selects the resource types to import; run
-`terraformer import kubernetes --resources=namespaces,deployments,services`
-to pull more of the cluster in one pass.
+- Each Terraform configuration has an associated backend that defines how operations are executed and where persistent data such as the Terraform state are stored.
+- The persistent data stored in the backend belongs to a workspace.
+- Initially the backend has only one workspace, called "default", and thus there is only one Terraform state associated with that configuration.
+- `workspaces` can be used for support multiple environments, for storing different states and for collaborating.
+- Switching between workspaces switch the data
+- Terraform cab append the environment name to the workspace
 
-## 03. What Terraformer generates
+### Hand-On
 
-- **HCL files** with every attribute of every resource written as a literal
-  value (hardcoded names, ids and settings).
-- **`terraform.tfstate`** containing the real resource ids, so Terraform
-  believes it already manages them.
-- Provider/version scaffolding so `terraform init` can run in the output
-  folder.
+### 02. Create workspace
 
-## 04. After the import
+- Lets create a workspace and than use it without existing namespace
 
-```sh
-cd generated/kubernetes/namespaces
-terraform init
-terraform plan        # expect: No changes
+```hcl
+# Create terraform workspace
+$ terraform workspace new dev
+
+Created and switched to workspace "dev"!
+
+You're now on a new, empty workspace. Workspaces isolate their state,
+so if you run "terraform plan" Terraform will not see any existing state
+for this configuration.
 ```
 
-Then bring the code up to production quality:
+### 03. Switch to workspace
 
-1. **Verify** - a non-empty plan means drift between the generated code and
-   the real world (attributes Terraformer could not read, provider version
-   skew, or resources that changed during the import).
-2. **Protect the state** - move it into a remote backend (lesson 17). It
-   contains real resource ids and must never be committed.
-3. **Refactor** - replace hardcoded values with variables (lesson 13), split
-   the code into modules (lesson 16), delete what you did not mean to
-   import.
+```hcl
+# Create terraform workspace
+$ terraform workspace select dev
 
-## 05. Caveats
+# Verify that we are on the desired workspace
+$ terraform workspace list
 
-- Generated code is a snapshot, not a design - treat it as a starting point.
-- Coverage depends on the provider plugin; some resources are read-only or
-  unsupported.
-- The generated Terraform version may be older than your CLI - run
-  `terraform fmt` and review warnings after `terraform init`.
-- Terraformer needs live credentials with read access to the provider - the
-  same permissions you would give `terraform refresh`.
+  default
+  codewizard
+* dev
+
+# We can also see it internally in .terraform
+cat  .terraform/environment
+
+dev
+```
+
+### 04. Use workspace names
+
+- We can use the workspace name in our resources, useful when we wish to reuse the modules but create (apply) it to multiple environments.
+- Lets update our main.tf and add some prefix to our namespace name
+
+```hcl
+# update the name space with the following prefix:
+# ${terraform.workspace}
+
+# Define a "New" namespace resource
+resource "kubernetes_namespace" "codewizard_namespace" {
+
+  # Set the desired namespace
+  metadata{
+    name = "${terraform.workspace}-codewizard"
+  }
+}
+```
+
+- Test to see the name prefix:
+
+```hcl
+$ terraform plan
+
+Terraform used the selected providers to generate the following execution plan.
+Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # kubernetes_namespace.codewizard_namespace will be created
+  + resource "kubernetes_namespace" "codewizard_namespace" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "dev-codewizard" <------------ The name with the prefix
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+### 05. Use workspace as condition
+
+- We can set different values for our resources based upon the workspace
+- In this sample we will check to see if we are on dev workspace and if so set a different name
+
+```hcl
+# Update the main.tf with the following lines:
+
+# Define a "New" namespace resource
+resource "kubernetes_namespace" "codewizard_namespace" {
+
+  # Set the desired namespace
+  metadata{
+    name = "${terraform.workspace == "qa" ? "qa" : "not-qa"}-codewizard"
+  }
+}
+```
+
+- Check to see out changes
+
+```hcl
+terraform plan
+
+Terraform used the selected providers to generate the following execution plan.
+Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # kubernetes_namespace.codewizard_namespace will be created
+  + resource "kubernetes_namespace" "codewizard_namespace" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "not-qa-codewizard" <------------- The desired change
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+### 06. Usage:
+
+- Examples:
+
+  | Command                                   | Description                      |
+  | ----------------------------------------- | -------------------------------- |
+  | terraform workspace **new** codewizard    | Create a new workspace           |
+  | terraform workspace **select** codewizard | Change to the selected workspace |
+  | terraform workspace **list**              | List out all workspaces          |

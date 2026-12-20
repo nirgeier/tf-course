@@ -1,156 +1,171 @@
-How a team actually ships Terraform: plans on pull requests, applies on
-merge, credentials that never sit in a repository. This lab follows the
-DevOps Directive course ("Developer Workflows and Automation") and the
-syllabus' CI/CD module.
+This lab covers Terraform's iteration and expression toolkit: the `count`
+meta-argument, `for_each`, dynamic blocks, and the built-in function library
+used to build real (and repeatable) infrastructure.
+
+All samples run locally against the `local_file` / `local` providers - no
+cloud account required.
 
 ---
 
-## 01. The standard workflow
+## 01. `count` - create N identical resources
 
-```
-feature branch → PR → CI: fmt/validate/tflint → CI: terraform plan (comment)
-     → review → merge → CI: terraform apply → state updated, infra live
-```
+The `count` meta-argument accepts a whole number and creates that many
+instances of the resource. Each instance gets a distinct object with a
+`count.index` attribute starting at 0:
 
-The golden rule: **nobody applies from a laptop**. The plan a reviewer saw
-on the PR is the plan that gets applied - same code, same variables.
+```hcl
+### This demo will create local files with a prefix counter index
+### https://registry.terraform.io/providers/hashicorp/local/latest/docs/resources/file
+resource "local_file" "counter_demo" {
 
----
+  # The count meta-argument creates that many instances of the resource.
+  # This `count` object has one attribute: `count.index` starting with 0
+  count = 3
 
-## 02. GitHub Actions: plan on PR
+  # The content of the file
+  content = "Count index: ${count.index}"
 
-```yaml
-
-name: Terraform
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  id-token: write      # OIDC - no long-lived keys
-  contents: read
-  pull-requests: write # comment the plan on the PR
-
-jobs:
-  plan:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::123456789012:role/terraform
-          aws-region: us-east-1
-
-      - run: terraform fmt -check -recursive
-      - run: terraform init
-      - run: terraform validate
-      - name: Plan
-        run: terraform plan -out=tfplan
-      - run: terraform show -no-color tfplan > plan.txt
-
-      - name: Comment plan on PR
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const body = require('fs').readFileSync('plan.txt','utf8');
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner, repo: context.repo.repo,
-              body: '```\n' + body.slice(0, 60000) + '\n```'
-            });
+  # The file name to generate
+  filename = "${path.cwd}/counter-${count.index}.txt"
+}
 ```
 
----
-
-## 03. GitHub Actions: apply on merge
-
-```yaml
-  apply:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::123456789012:role/terraform
-          aws-region: us-east-1
-      - run: terraform init
-      - run: terraform apply -auto-approve
-```
-
-Notes:
-
-- **OIDC** (`role-to-assume`) replaces stored access keys entirely.
-- `-auto-approve` is safe *here* because the approved artifact is the plan
-  reviewed on the PR; the same flag on a laptop skips the review.
-- Remote state + locking (lesson 17) is what makes two pipelines safe.
-
----
-
-## 04. Reproducible plans: plan files
+Run it:
 
 ```sh
-terraform plan -out=tfplan     # freeze the exact plan
-terraform show tfplan           # inspect it
-terraform apply tfplan          # apply exactly what was approved
+terraform init
+terraform plan
+terraform apply -auto-approve
+ls counter-*.txt
 ```
 
-Saving `tfplan` as a CI artifact lets a reviewer download the identical
-plan that production will receive.
+> **Warning**
+> `count` indexes resources **positionally**. Removing an item in the middle
+> renumbers everything after it and forces destroy/recreate - which is the
+> main reason `for_each` exists.
 
 ---
 
-## 05. Terraform Cloud / alternative runners
+## 02. `count` with a variable
 
-The same workflow exists as a service: connect the Git repo, Terraform Cloud
-runs plan on VCS-driven PRs, shows the plan in the UI, requires manual
-approval, then applies - with Sentinel policies and cost estimation built in.
-GitLab CI (`terraform` + `gitlab` S3 backend), Jenkins and Azure DevOps
-pipelines follow the identical plan/apply shape.
+Make the number of resources configurable instead of hardcoded:
 
----
+```hcl
+variable "number_of_files" {}
 
-## 06. Try it locally
+resource "local_file" "demo1" {
+  count    = var.number_of_files
+  content  = count.index
+  filename = "${path.cwd}/demo-${count.index}.txt"
+}
+```
 
 ```sh
-# simulate the CI checks on the capstone project
-terraform fmt -check -recursive
-terraform init -backend=false
-terraform validate
-terraform plan -out=tfplan && terraform show tfplan | head -40
+terraform plan -var="number_of_files=5"
 ```
 
 ---
 
-## 07. Azure DevOps: the pipeline is Terraform too
+## 03. `count` + workspace
 
-`labs/cicd/azure-devops` (TerraformLabs `Samples/Azure-devops-pipeline-setup`)
-takes the idea one step further than the GitHub Actions examples: the
-pipeline itself - variable group, build definition, secrets - is provisioned
-by Terraform.
+Combine `count` with the current workspace to generate per-environment files
+(used later by the Workspaces lab):
 
-| File | What it provisions |
-| --- | --- |
-| `terraform.tf` | Required providers (`azuredevops`, `azurerm`, `azuread`) + an `azurerm` remote backend. |
-| `variables.tf` | `yamldecode(file("../dev-setup.yml"))` into `local.config`, then builds `local.pipeline_variables` (a map used by the key vault). |
-| `azuread.tf` | The service principal password (`random_password` + `azuread_service_principal_password`). |
-| `azuredevops.tf` | The `azuredevops` provider (org URL + PAT), the project/repo data sources, a variable group and a YAML build definition with a schedule. |
-| `azurekeyvault.tf` | Every pipeline variable written into Key Vault secrets with `for_each`. |
-| `azurestorage.tf` | A SAS token for the state storage account. |
+```hcl
+variable "number_of_files" {}
 
-Details worth noticing:
+resource "local_file" "demo1" {
+  count    = var.number_of_files
+  content  = count.index
+  filename = "${path.cwd}/${terraform.workspace}-${count.index}.txt"
+}
+```
 
-- `for_each = local.pipeline_variables` on `azurerm_key_vault_secret` is
-  lesson 14's loop applied to credentials - one secret per map entry.
-- The build definition declares its own repository, YAML path and schedule:
-  pipelines as code, managed as code.
-- The provider block needs a real Azure DevOps personal access token, and
-  `../dev-setup.yml` supplies project, repository and subscription names.
-  Treat it as a reference architecture, not a runnable sandbox - it touches
-  a real Azure organization.
-- The plan/apply shape is identical to the GitHub Actions workflow: review
-  the plan, merge, apply. Only the runner changes.
+```sh
+terraform workspace new dev
+terraform apply -var="number_of_files=1"
+terraform workspace new prod
+terraform apply -var="number_of_files=3"
+
+```
+
+---
+
+## 04. `for_each` - iterate maps and sets
+
+`for_each` iterates over a **map or set** and gives each instance a stable
+`each.key` / `each.value` pair:
+
+```hcl
+locals {
+  file_names = ["aa", "b", "c", "a"]
+}
+
+resource "local_file" "demo1" {
+
+  for_each = { for key, value in local.file_names : key => value }
+
+  content  = each.value
+  filename = "${path.cwd}/${each.key}.txt"
+}
+```
+
+> **Note**
+> Keys must be unique - `"a"` appears twice in the list above, so the
+> resulting map has only one `a` entry. That deduplication is exactly the
+> stability `count` lacks.
+
+---
+
+## 05. Dynamic blocks
+
+`dynamic "block"` generates nested blocks from a collection. This AWS sample
+opens one `ingress` rule per entry of a map variable:
+
+```hcl
+variable "ports" {
+  type = map(list(string))
+  default = {
+    "22"  = ["127.0.0.1/32", "192.168.0.0/24"]
+    "443" = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group" "example" {
+  name = "example" # can use expressions here
+
+  dynamic "ingress" {
+    for_each = var.ports
+    content {
+      from_port   = ingress.key
+      to_port     = ingress.key
+      cidr_blocks = ingress.value
+      protocol    = "tcp"
+    }
+  }
+}
+```
+
+---
+
+## 06. Functions in the wild
+
+Terraform ships a rich function library. Handy everyday examples:
+
+```sh
+echo 'split(",", "foo,bar,baz")' | terraform console
+echo 'zipmap(["a","b"], [1,2])'  | terraform console
+echo 'merge({a=1}, {b=2})'       | terraform console
+```
+
+The `labs/13-FunctionsB` folder holds more advanced samples
+(`zipmap`, `file` from JSON/YAML).
+
+---
+
+## 07. Cleanup
+
+```sh
+terraform destroy -auto-approve
+rm -f counter-*.txt demo-*.txt dev-*.txt prod-*.txt
+```

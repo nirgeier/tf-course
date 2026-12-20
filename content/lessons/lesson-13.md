@@ -1,60 +1,45 @@
-### Preface
+## Terraform docs - `terraform plan -destroy` and `-refresh-only`
 
-- In this tutorial we will be learning how to use terraform variables.
-- We will define K8S namespace which will be passed as parameter at runtime
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
 
-### 01. Getting started
+#### Notes
 
-### 01.01. Create the main file
+- `terraform plan` has two special modes: a plan that **only destroys**, and a plan that **only reconciles** the state with reality.
 
-- As before lets define our `main.tf` with the Terraform provider
+## 01. Plan a full teardown: `-destroy`
 
-```hcl
-# Add the kubernetes provider
-provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under Minikube.
-  config_context_cluster = "minikube"
-
-  # Set the path to the kubeconfig
-  config_path = "~/.kube/config"
-
-  # We need to set this port or the import might fail
-  # This is the same port as we defined for the proxy
-  host = "http://localhost:34567"
-}
-
-resource "kubernetes_namespace" "codewizard_namespace" {
-
-}
+```sh
+terraform plan -destroy          # preview destroying everything
+terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan   # execute exactly that preview
 ```
 
-### 01.02. Set the `kubeapi` port
+- `-destroy` plans the removal of every resource in the state - the preview of `terraform destroy`.
+- Reviewing the destroy plan before applying it catches "oh wait, this one is production" moments.
 
-- In order to be able to work with localhost we need to set the `kubeapi` port so terraform will be able to use it.
-  ```sh
-  # Set the desired port for kubeapi.
-  # This port will be set under the kubernetes provider
-  kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
-  ```
+## 02. Drift check without changes: `-refresh-only`
 
-### 02. Define variable
-
-- In terraform we have several types of variables
-
-### 02.01. Input variables
-
-- Input variables are usually defined by stating a name, type and a default value
-- `type` & `default` are optional
-- Lets set the namespace as parameter
-
-```hcl
-variable "namespace" {
-
-  # The type is string
-  type = string
-
-  # Default value
-  default = codewizard
-}
+```sh
+terraform plan -refresh-only     # update state from reality, no config changes
+terraform apply -refresh-only    # execute the refresh
 ```
+
+- `-refresh-only` updates the state file to match the real world **without planning any config changes** - perfect for scheduled drift detection in CI.
+- It will not fix drift; it only makes the state honest. Next, a normal plan shows what config changes are needed.
+
+## 03. Narrow the blast radius
+
+  | Flag                    | Effect                                        |
+  | ----------------------- | --------------------------------------------- |
+  | `-destroy`              | plan only removals                            |
+  | `-refresh-only`         | plan only state reconciliation                |
+  | `-refresh=false`        | skip the refresh step entirely (faster plans) |
+  | `-out=file`             | save the plan for exact re-apply              |
+
+- Combining modes: `-destroy` and `-refresh-only` are mutually exclusive - Terraform rejects the combination.
+
+## 04. Hands-On
+
+1. Run `terraform plan -destroy` and count the resources it would remove.
+2. Delete a resource by hand (outside Terraform), run `terraform plan -refresh-only`, and observe the state update with no config diff.
+3. Run a normal `terraform plan` afterwards - it now proposes recreating the deleted resource.

@@ -1,63 +1,40 @@
-`terraform graph` produces a visual representation of your Terraform
-configuration - the **resource graph** Terraform uses to decide what to
-create, update and destroy, and in what order.
+## Terraform CLI docs - `terraform show`
 
-Official docs: <https://developer.hashicorp.com/terraform/cli/commands/graph>
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/show](https://developer.hashicorp.com/terraform/cli/commands/show)
 
----
+#### Notes
 
-## 01. Generate the graph
+- The `terraform show` command outputs and updates configuration files, state files, and planned changes in a human-readable format.
 
-Terraform outputs the graph in [DOT](https://graphviz.org/doc/info/lang.html)
-format. Render it to an image with Graphviz:
+## 01. Show the current state
 
 ```sh
-
-brew install graphviz
-# Linux
-sudo apt-get install graphviz
-
-terraform graph | dot -Tsvg > graph.svg
-open graph.svg        # macOS
+terraform show                 # human-readable state
+terraform show -json           # machine-readable state (for scripts)
+terraform show terraform.tfstate   # an explicit state file
 ```
 
-Other useful outputs:
+- Without arguments `show` reads the state of the current workspace.
+- The state view lists every managed resource with its attributes - this is the ground truth of what Terraform believes exists.
+
+## 02. Show a saved plan
 
 ```sh
-# only the resources (drop the module nodes)
-terraform graph -type plan
-
-# just one resource and its dependencies
-terraform graph -type plan | dot -Tsvg > one.svg
+terraform plan -out=tfplan     # save the plan
+terraform show tfplan          # inspect exactly what apply would do
+terraform apply tfplan         # apply that exact plan
 ```
 
----
+- Showing a plan file is the safest review loop: what you approve is byte-for-byte what gets applied.
 
-## 02. Read the graph
+## 03. Show with filters
 
-- Nodes are resources (`kubernetes_namespace.codewizard`) and module calls.
-- Edges are dependencies - Terraform creates nodes with no dependencies
-  **in parallel**, and waits for dependencies before creating dependents.
-- This is why an `apply` sometimes looks "slow": the graph shows the true
-  dependency chain.
+  | Command                            | Description                              |
+  | ---------------------------------- | ---------------------------------------- |
+  | `terraform show -json`             | JSON output for tooling                  |
+  | `terraform show -state=path`       | read state from a specific path          |
+  | `terraform show -no-color`         | strip ANSI colors (logs, CI)             |
 
----
+## 04. Hands-On
 
-## 03. Why graphs matter
-
-- **Debugging** - when `apply` fails or a resource is replaced unexpectedly,
-  the graph shows who depends on whom.
-- **Design** - big fan-in/fan-out patterns hint at modules worth extracting.
-- **Performance** - independent resources in one apply run concurrently.
-
----
-
-## 04. Cleanup
-
-```sh
-rm -f graph.svg one.svg
-```
-
-> **Tip**
-> `terraform graph` works on any configuration - even one that fails
-> `validate`, as long as the syntax parses.
+- Save a plan with `terraform plan -out=tfplan`, display it with `terraform show tfplan`, and count the resources it declares with `terraform show -json tfplan | jq '.planned_values.root_module | keys'`.

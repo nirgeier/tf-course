@@ -1,18 +1,29 @@
-# Guided Lab: terraform version
+# Guided Lab: Kubernetes Provider
 
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
-  - Use any directory with Terraform installed; no cloud account required.
+  - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Labs/09-Getting-Started-Kubernetes>
+  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
 
 ## Scope
-  - Print the version in plain and JSON form
-  - Enforce a required_version constraint
+  - Preface
+  - Getting started
+  - Terraform module
+  - Your first Terraform module
+  - 01. Add provider
+  - 02. Add namespace
+  - 03. Execute terraform
 
 ## Exercises
-1. Run `terraform version` and note the version and platform line.
-2. Run `terraform version -json` and extract only the version with `jq -r .terraform_version`.
-3. Add `required_version = ">= 99.0"` to a `terraform` block and run `terraform init` - observe the refusal.
-4. Lower the constraint to a range that matches your install and confirm `init` succeeds again.
+1. Work through "Preface" from the lesson and run it in your lab environment.
+2. Work through "Getting started" from the lesson and run it in your lab environment.
+3. Work through "Terraform module" from the lesson and run it in your lab environment.
+4. Work through "Your first Terraform module" from the lesson and run it in your lab environment.
+5. Work through "01. Add provider" from the lesson and run it in your lab environment.
+6. Work through "02. Add namespace" from the lesson and run it in your lab environment.
+7. Work through "03. Execute terraform" from the lesson and run it in your lab environment.
+8. Change one parameter in each step and predict the outcome before running it.
+9. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
-Finish able to check the Terraform version in scripts and enforce it with a constraint.
+Finish with every documented step of the lab working in your environment.

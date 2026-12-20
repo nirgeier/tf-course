@@ -1,66 +1,33 @@
-# Debugging
+## Terraform CLI docs - `terraform providers`
 
-### 01. Adding validation to variables
+Docs: [https://developer.hashicorp.com/terraform/cli/commands/providers](https://developer.hashicorp.com/terraform/cli/commands/providers)
 
-- Under **`validation`**, you can specify two parameters within the curly braces:
-  - A **`condition`** that accepts a `bool` it will calculate, which will signify if the validation passes.
-  - An **`error_message`** that specifies the error message in case the validation does not pass.
+#### Notes
 
-  #### Validation sample:
+- The `terraform providers` command evaluates the configuration and prints its provider requirements.
 
-  ```hcl
-  # We wish to use only small vms of series t
-  variable "instance_type" {
-    description = "Instance type t2.micro"
-    type        = string
+## 01. Which providers does this configuration need?
 
-    # Assign invalid value to this variable
-    default     = "e2.medium"
-  
-    validation {
-      # Set the desired condition
-      condition     = can(regex("^[Tt][2-3].(nano|micro|small)", var.instance_type))
+```sh
+terraform providers            # requirements of the root module
+terraform providers schema -json   # full schema of all providers
+terraform providers lock       # write .terraform.lock.hcl entries
+```
 
-      # Set the displayed error message if the value is not valid
-      error_message = "Invalid Instance Type name. You can only choose - t2.nano,t2.micro,t2.small"
-    }
-  }
+- The output shows every provider the configuration depends on, with the version constraints collected from all modules.
 
-  resource "aws_instance" "ec2_example" {
-  
-    ami           = "ami-0767046d1677be5a0"
-    instance_type =  var.instance_type
-    
-  }
-  ``` 
-### 02. Setting up env variables for debugging
+## 02. Why it matters
 
-#### `TF_LOG`
-  - Set log level with `TF_LOG`
-  - The environment variable `TF_LOG` defines the log level. 
+- Missing or conflicting provider versions are one of the most common `init` failures - `providers` shows the requirement tree without applying anything.
+- `providers schema -json` is the canonical source for IDE plugins and validation tools.
 
-    ```sh
-    # Set the desired debug level
-    export TF_LOG="DEBUG"
+  | Command                          | Description                                  |
+  | -------------------------------- | -------------------------------------------- |
+  | `terraform providers`            | provider requirement tree                    |
+  | `terraform providers schema`     | human-readable provider schemas              |
+  | `terraform providers schema -json` | schemas as JSON (tooling)                  |
+  | `terraform providers lock`       | pin provider checksums in the lock file      |
 
-    # Disable the debugger when done
-    unset TF_LOG
-    ```
+## 03. Hands-On
 
-  - Valid log levels are (in order of decreasing verbosity): 
-    - `TRACE`
-        - One of the most descriptive log levels, if you set the log level to `TRACE`, Terraform will write **every action** and step into the log file
-    - `DEBUG`
-      - Print out what happens internally in a more concise way compared to `TRACE`.
-    - `INFO`
-      - Print out general, high-level messages about the execution process.
-    - `WARN`
-      - Print out warnings, which may indicate misconfiguration or mistakes, **but are not critical to execution**.
-    - `ERROR`
-      - Print out errors that prevent Terraform from continuing.
-
-#### `TF_LOG_PATH`
-- Append the log with the Terraform output every time you run a Terraform command
-  ```sh
-  export TF_LOG_PATH="tmp/chegg_terraform.log"
-  ```
+- Add a second provider (for example `random`) to the lab configuration and watch `terraform providers` show both; then run `terraform providers lock` and inspect `.terraform.lock.hcl`.

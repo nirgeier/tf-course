@@ -1,120 +1,113 @@
-The capstone: a complete, real-world Terraform project - the practice
-project from the Kubesimplify crash course, shaped into this course's
-final lab. You will provision a small application stack on AWS: networking,
-a database, an application server and a remote state backend, organized
-with modules.
+## Terraform docs - conditional expressions, try/can & type conversions
 
-Reference implementations:
+Docs: [https://developer.hashicorp.com/terraform/language/expressions/conditional](https://developer.hashicorp.com/terraform/language/expressions/conditional) and [https://developer.hashicorp.com/terraform/language/functions/try](https://developer.hashicorp.com/terraform/language/functions/try)
 
-- Course repo: <https://github.com/kubesimplify/terraform-crash-course-2024>
-- Demo application: <https://github.com/verma-kunal/nodejs-mysql>
+#### Notes
 
----
+- Real configuration is mostly *decisions*: "if prod, then bigger instance", "if the key exists, use it, else fall back", "if the file is there, read it".
+- This lab covers the three tools for that: conditional expressions, `try()`/`can()`, and explicit type conversions.
 
-## 01. What we are building
-
-```
-            ┌────────────────────────── VPC ──────────────────────────┐
-            │  public subnet                private subnet            │
-  internet ─┼─► EC2 (Node.js app) ────────► RDS (MySQL)               │
-            │     user_data install            no public access       │
-            └─────────────────────────────────────────────────────────┘
-  state: S3 bucket + DynamoDB lock, one key per environment
-  code:  modules/{networking,security,database,app} + root main.tf
-```
-
-Components:
-
-| Component      | Terraform resource                        |
-| -------------- | ----------------------------------------- |
-| VPC + subnets  | `aws_vpc`, `aws_subnet`, route tables     |
-| Security       | `aws_security_group` (app: 80/443, db: 3306 from app only) |
-| Database       | `aws_db_instance` (MySQL)                 |
-| App server     | `aws_instance` + `user_data` (Node.js + MySQL driver) |
-| Keys           | `aws_key_pair`                            |
-| State backend  | `aws_s3_bucket` + `aws_dynamodb_table`    |
-
----
-
-## 02. Scaffold the project
-
-```
-terraform-capstone/
-  main.tf                 root: calls the modules
-  versions.tf             required_version + providers
-  providers.tf            aws provider, region from variable
-  variables.tf            region, cidr, instance type, db size...
-  outputs.tf              app public IP / DNS, db endpoint
-  backend.tf              s3 backend (created after bootstrap)
-  terraform.tfvars        your values (gitignored)
-  modules/
-    networking/           vpc, subnets, internet gateway, routes
-    security/             security groups (app, db, bastion)
-    database/             aws_db_instance
-    app/                  aws_instance + templatefile user_data
-```
-
-Build them bottom-up: networking first, then security, database, app -
-`terraform apply` each layer and `terraform plan` the next.
-
----
-
-## 03. Templates: user_data as a templatefile
-
-The app server installs itself at boot. Keep the script a template so
-values (DB endpoint, app port) are injected, not concatenated:
+## 01. Conditional expressions
 
 ```hcl
-
-#!/bin/bash
-yum update -y
-yum install -y mysql
-curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
-yum install -y nodejs
-# clone the demo app and point it at the database
-git clone https://github.com/verma-kunal/nodejs-mysql /opt/app
-sed -i "s/localhost/${db_endpoint}/" /opt/app/db.js
-systemctl enable --now app
+> true ? "prod" : "dev"                   # "prod"
+> var.env == "prod" ? "m5.2xlarge" : "t3.micro"
+> length(var.subnets) > 0 ? var.subnets[0] : null
 ```
 
+- Form: `condition ? when_true : when_else` - both branches are always *evaluated lazily* (only the chosen one), but both must be *type-valid*.
+- Nesting works but gets unreadable fast - prefer `lookup`/`try` or a map for more than two levels.
+
+## 02. try() and can() - safe evaluation
+
 ```hcl
-resource "aws_instance" "app" {
-  # ...
-  user_data = templatefile("${path.module}/user_data.tftpl", {
-    db_endpoint = var.db_endpoint
-  })
+> can(jsondecode("{"))                    # false - can() never raises
+> try(jsondecode("{"), {})                # {} - fallback on error
+> try(file("missing.json"), "")           # "" instead of a failed plan
+> try(var.maybe[0], "empty")              # "empty" when the list is empty
+> try(jsondecode(file("data.json")).name, "anonymous")
+```
+
+- `can(expr)` answers "would this expression work?" as a boolean - the safe way to probe optional data.
+- `try(expr, fallback...)` evaluates `expr` and returns the first fallback if anything raises - one expression instead of an if-ladder.
+- Classic pattern: `try(file("extra.conf"), "")` lets a config work with or without an optional file.
+
+## 03. Type constraints and conversions
+
+```hcl
+> tonumber("42")                          # 42 - string to number
+> tonumber("42", 10)                      # explicit base
+> tostring(42)                            # "42"
+> tobool("true")                          # true - only "true"/"false" strings
+> tolist(["a"])                           # list
+> toset(["a", "a", "b"])                  # ["a", "b"] - sets deduplicate
+> tomap({ a = 1 })                        # map
+> toobject({ a = 1 })                     # object type
+```
+
+- Variables can declare types - Terraform converts and validates automatically:
+
+```hcl
+variable "instance_count" {
+  type    = number
+  default = 1
+}
+
+variable "azs" {
+  type    = list(string)
+}
+
+variable "labels" {
+  type    = map(string)
+  default = {}
 }
 ```
 
----
+- A `list(string)` passed where `set(string)` is needed (for `for_each`) is converted automatically - but `for_each = var.list` on a plain list is an error: wrap with `toset(var.list)`.
 
-## 04. Bootstrap, then switch to remote state
+## 04. Optional attributes and defaults
 
-1. Create the state bucket + lock table with a tiny bootstrap config
-   (lesson 17 did exactly this).
-2. Declare `backend "s3"` in `backend.tf` and
-   `terraform init -migrate-state`.
-3. From now on, every environment applies from CI (lesson 25) - not laptops.
-
----
-
-## 05. Verify
-
-```sh
-terraform output app_public_ip
-curl http://$(terraform output -raw app_public_ip)   # the Node.js app
-terraform plan -detailed-exitcode; echo $?           # 0 = no drift
+```hcl
+> lookup({ a = 1 }, "b", 0)               # 0 - default for missing keys
+> coalesce("", null, "first-valid")       # "first-valid"
+> coalescelist([], ["a"])                 # ["a"]
+> one([])                                 # null - exactly-one-or-nothing helper
 ```
 
-Then tear it all down - `terraform destroy` per layer, bootstrap bucket last.
+- `coalesce`/`coalescelist` pick the first non-empty value - ideal for "env var, else tfvars, else default" chains.
 
----
+## 05. Putting it together - a resilient expression
 
-## 06. Extensions (when you want more)
+```hcl
 
-- Add an **ALB** + ACME certificate instead of a bare EC2 IP.
-- Split dev/prod into directories (lesson 23) and wire dev → prod outputs.
-- Add `terraform test` scenarios (lesson 24) and the GitHub Actions
-  pipeline (lesson 25) to the repo.
-- Replace the MySQL user/password in `user_data` with a Vault / Secrets
-  Manager lookup (syllabus module 10).
+locals {
+  instance_type = try(var.instance_type_override,
+                     var.env == "prod" ? "m5.2xlarge" : "t3.micro",
+                     "t3.micro")
+}
+
+# subnets: computed when not provided, validated when provided
+locals {
+  subnets = length(var.subnets) > 0 ? var.subnets : [
+    for i in range(length(var.azs)) : cidrsubnet("10.0.0.0/16", 8, i)
+  ]
+}
+```
+
+- `try` with several arguments returns the first that evaluates - a compact fallback chain.
+- Everything above can be rehearsed in `terraform console` (lab 18) before it touches a resource.
+
+## 06. Common mistakes
+
+- **`for_each` with a list** - error; use `toset(var.list)` or build a map with `for`.
+- **`tonumber` on non-numeric input** - raises; guard with `can(tonumber(x))` or `try`.
+- **Conditional with mismatched types** - `cond ? "yes" : 1` is invalid; both branches must share a type.
+- **`file()` without `fileexists`/`try`** - a missing optional file fails the whole plan.
+- **Comparing numbers as strings** - `"5" > "10"` is true lexicographically; convert with `tonumber` first.
+
+## 07. Hands-On
+
+1. Evaluate every expression in sections 01-04 in `terraform console`.
+2. Write a `locals` block with a `try` fallback chain for an instance type and test it with and without the override variable.
+3. Compute subnets with `cidrsubnet` + `range` when none are provided (section 05).
+4. Break one expression on purpose (missing file, wrong type) and watch the error message - then repair it with `try`/`can`.

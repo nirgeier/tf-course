@@ -1,187 +1,270 @@
-### Terraform CLI Docs - `terraform workspace`
+### Preface
 
-- [Official docs](https://www.terraform.io/language/state/workspaces)
+- In this tutorial we will be learning how to import existing resource using `terraform import`
+- Terraform is able to import existing infrastructure.
+- This allows you take resources you've created by some other means and bring it under Terraform management.
 
-### Pre-Requirements
+### 01. Getting started
+
+- For this Lab we will create a namespace in our cluster and them we will import it
+
+  ```sh
+  # Clean any previous data is any
+  $ kubectl delete ns codewizard
+  namespace "codewizard" deleted
+
+  # Create the desired namespace
+  $ kubectl create ns codewizard
+  namespace/codewizard created
+
+  # Add label to our namespace
+  $ kubectl label ns codewizard demo=terraform
+  namespace/codewizard labeled
+  ```
+
+### 01.02. Set the `kubeapi` port
 
 - In order to be able to work with localhost we need to set the `kubeapi` port so terraform will be able to use it.
+  ```sh
+  # Set the desired port for kubeapi.
+  # This port will be set under the kubernetes provider
+  kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
+  ```
 
-```sh
-# Set the desired port for kubeapi.
-# This port will be set under the kubernetes provider
-# We will set the same port in the main.tf as well (34567 in this sample)
-kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
-```
+### 01.03. Set the `kubernetes` provider
 
-- The sample `main.tf`
+- In this sample since we will need to import we add the host entry
 
-```sh
-# Add the kubernetes provider
-provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under Minikube.
-  config_context_cluster = "minikube"
+  ```hcl
+  # Add the kubernetes provider
+  provider "kubernetes" {
+    # Set the minikbue context
+    # Tell Terraform that we are running our cluster under Minikube.
+    config_context_cluster = "minikube"
 
-  # Set the path to the kubeconfig
-  config_path = "~/.kube/config"
+    # Set the path to the kubeconfig
+    config_path = "~/.kube/config"
 
-  # We need to set this port or the import might fail
-  # This is the same port as we defined for the proxy few lines above
-  host = "http://localhost:34567"
-}
-
-# Define a "New" namespace resource
-resource "kubernetes_namespace" "codewizard_namespace" {
-
-  # Set the desired namespace
-  metadata{
-    name = "codewizard"
+    # We need to set this port or the import might fail
+    # This is the same port as we defined in the previous step
+    host = "http://localhost:34567"
   }
-}
-```
 
-### 01. `terraform workspace`
+  ```
 
-Docs: [`terraform workspace`](https://www.terraform.io/docs/language/state/workspaces.html)
+### 02. Import the namespace
 
-- Each Terraform configuration has an associated backend that defines how operations are executed and where persistent data such as the Terraform state are stored.
-- The persistent data stored in the backend belongs to a workspace.
-- Initially the backend has only one workspace, called "default", and thus there is only one Terraform state associated with that configuration.
-- `workspaces` can be used for support multiple environments, for storing different states and for collaborating.
-- Switching between workspaces switch the data
-- Terraform cab append the environment name to the workspace
-
-### Hand-On
-
-### 02. Create workspace
-
-- Lets create a workspace and than use it without existing namespace
+- Lets import the existing namespace with terraform
+- The import command for importing namespace is the following:
 
 ```hcl
-# Create terraform workspace
-$ terraform workspace new dev
-
-Created and switched to workspace "dev"!
-
-You're now on a new, empty workspace. Workspaces isolate their state,
-so if you run "terraform plan" Terraform will not see any existing state
-for this configuration.
+$ terraform import kubernetes_namespace.codewizard_namespace codewizard
 ```
 
-### 03. Switch to workspace
+- If we did not set the kubeapi port we will likely to get error like:
 
-```hcl
-# Create terraform workspace
-$ terraform workspace select dev
+  ```sh
+  kubernetes_namespace.codewizard_namespace: Importing from ID "codewizard"...
+  kubernetes_namespace.codewizard_namespace: Import prepared!
+  Prepared kubernetes_namespace for import
+  kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
 
-# Verify that we are on the desired workspace
-$ terraform workspace list
+  # This is the error that we might get if the port is not set (the default is port 80)
+  Error: Get "http://localhost/api/v1/namespaces/codewizard": dial tcp [::1]:80: connect: connection refused
+  ```
 
-  default
-  codewizard
-* dev
+### 02.01. Add the missing configuration
 
-# We can also see it internally in .terraform
-cat  .terraform/environment
+- We expect to get the following error:
 
-dev
-```
+  ```hcl
+  Error: resource address "kubernetes_namespace.codewizard_namespace" does not exist in the configuration.
 
-### 04. Use workspace names
+  Before importing this resource, please create its configuration in the root module. For example:
 
-- We can use the workspace name in our resources, useful when we wish to reuse the modules but create (apply) it to multiple environments.
-- Lets update our main.tf and add some prefix to our namespace name
-
-```hcl
-# update the name space with the following prefix:
-# ${terraform.workspace}
-
-# Define a "New" namespace resource
-resource "kubernetes_namespace" "codewizard_namespace" {
-
-  # Set the desired namespace
-  metadata{
-    name = "${terraform.workspace}-codewizard"
+  resource "kubernetes_namespace" "codewizard_namespace" {
+    # (resource arguments)
   }
-}
-```
+  ```
 
-- Test to see the name prefix:
+> **In order to use Terraform import with a remote state backend,**  
+> **you may need to set local variables equivalent to the remote workspace variables.**
 
-```hcl
-$ terraform plan
+- Lets fix it by adding the code above to our main.tf
+  ```hcl
+  # Add this line to the main.tf
+  resource "kubernetes_namespace" "codewizard_namespace" {}
+  ```
 
-Terraform used the selected providers to generate the following execution plan.
-Resource actions are indicated with the following symbols:
-  + create
+### 02.02. Try to import again
 
-Terraform will perform the following actions:
+- Once we added the missing configuration we can try and import again
+- Now we expect to see the success message: `Import successful!`
 
-  # kubernetes_namespace.codewizard_namespace will be created
-  + resource "kubernetes_namespace" "codewizard_namespace" {
-      + id = (known after apply)
+  ```hcl
+  $ terraform import kubernetes_namespace.codewizard_namespace codewizard
 
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "dev-codewizard" <------------ The name with the prefix
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
+  kubernetes_namespace.codewizard_namespace: Importing from ID "codewizard"...
+  kubernetes_namespace.codewizard_namespace: Import prepared!
+    Prepared kubernetes_namespace for import
+  kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
 
-Plan: 1 to add, 0 to change, 0 to destroy.
-```
+  Import successful!
 
-### 05. Use workspace as condition
+  The resources that were imported are shown above. These resources are now in
+  your Terraform state and will henceforth be managed by Terraform.
+  ```
 
-- We can set different values for our resources based upon the workspace
-- In this sample we will check to see if we are on dev workspace and if so set a different name
+### 02.03. Check the import
 
-```hcl
-# Update the main.tf with the following lines:
+- First lets see the resource name
+  ```hcl
+  $ terraform state list
+  kubernetes_namespace.codewizard_namespace
+  ```
+- Now lets see what was imported.
 
-# Define a "New" namespace resource
-resource "kubernetes_namespace" "codewizard_namespace" {
+  ```hcl
+  $ terraform show
 
-  # Set the desired namespace
-  metadata{
-    name = "${terraform.workspace == "qa" ? "qa" : "not-qa"}-codewizard"
+  # kubernetes_namespace.codewizard_namespace:
+  resource "kubernetes_namespace" "codewizard_namespace" {
+      id = "codewizard"
+
+      metadata {
+          annotations      = {}
+          generation       = 0
+          labels           = {
+            "role" = "terraform"
+          }
+          labels           = {}
+          name             = "codewizard"
+          resource_version = "10266"
+          uid              = "30746c98-f7de-426c-9cea-0190aabbeff8"
+      }
+
+      timeouts {}
   }
+  ```
+
+### 03. Modify the namespace
+
+### 03.01. Add label to the namespace
+
+- Lets add some label to the namespace
+
+  ```sh
+  kubectl label ns codewizard test-label=123
+  ```
+
+- Test that the label was added
+
+  ```sh
+  kubectl describe ns codewizard
+  ```
+
+### 03.01. Remove the existing resource form terraform
+
+- Lets remove the existing namespace and re-import it to see if terraform will pick the added labels
+
+  ```hcl
+  $ terraform state rm kubernetes_namespace.codewizard_namespace
+
+  Removed kubernetes_namespace.codewizard_namespace
+  Successfully removed 1 resource instance(s).
+  ```
+
+### 03.02. Import again to view changes
+
+```hcl
+$ terraform import kubernetes_namespace.codewizard_namespace codewizard
+kubernetes_namespace.codewizard_namespace: Importing from ID "codewizard"...
+kubernetes_namespace.codewizard_namespace: Import prepared!
+  Prepared kubernetes_namespace for import
+kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
+
+Import successful!
+
+The resources that were imported are shown above. These resources are now in
+your Terraform state and will henceforth be managed by Terraform.
+```
+
+### 03.02. Verify changes
+
+- Verify that terraform grab the labels that we added
+
+  ```hcl
+  $ terraform show
+
+  # kubernetes_namespace.codewizard_namespace:
+  resource "kubernetes_namespace" "codewizard_namespace" {
+      id = "codewizard"
+
+      metadata {
+          annotations      = {}
+          generation       = 0
+          labels           = {
+              "role" = "terraform"
+              "test-label" = "123" <--------------- The label we added
+          }
+          name             = "codewizard"
+          resource_version = "17517"
+          uid              = "30746c98-f7de-426c-9cea-0190aabbeff8"
+      }
+
+      timeouts {}
+  }
+  ```
+
+### 04. `Terraform refresh`
+
+- We can do the update which we did previously mush easier and faster with `terraform refresh`
+- Lets update the namespace
+
+  ```sh
+  $ kubectl label ns codewizard test-label2=12345 --overwrite
+
+  namespace/codewizard labeled
+  ```
+
+### 04.01. Load the changes
+
+- Lets user `terraform refresh` to load the changes
+
+  ```hcl
+  $ terraform refresh
+
+  kubernetes_namespace.codewizard_namespace: Refreshing state... [id=codewizard]
+  ```
+
+### 04.02. Review changes
+
+```hcl
+terraform show
+# kubernetes_namespace.codewizard_namespace:
+resource "kubernetes_namespace" "codewizard_namespace" {
+  id = "codewizard"
+
+  metadata {
+      annotations      = {}
+      generation       = 0
+      labels           = {
+          "role" = "terraform"
+          "test-label"  = "12345"
+          "test-label2" = "12345"
+      }
+      name             = "codewizard"
+      resource_version = "18253"
+      uid              = "30746c98-f7de-426c-9cea-0190aabbeff8"
+  }
+
+  timeouts {}
 }
 ```
 
-- Check to see out changes
+### 05. Cleanup
 
-```hcl
-terraform plan
-
-Terraform used the selected providers to generate the following execution plan.
-Resource actions are indicated with the following symbols:
-  + create
-
-Terraform will perform the following actions:
-
-  # kubernetes_namespace.codewizard_namespace will be created
-  + resource "kubernetes_namespace" "codewizard_namespace" {
-      + id = (known after apply)
-
-      + metadata {
-          + generation       = (known after apply)
-          + name             = "not-qa-codewizard" <------------- The desired change
-          + resource_version = (known after apply)
-          + uid              = (known after apply)
-        }
-    }
-
-Plan: 1 to add, 0 to change, 0 to destroy.
-```
-
-### 06. Usage:
-
-- Examples:
-
-  | Command                                   | Description                      |
-  | ----------------------------------------- | -------------------------------- |
-  | terraform workspace **new** codewizard    | Create a new workspace           |
-  | terraform workspace **select** codewizard | Change to the selected workspace |
-  | terraform workspace **list**              | List out all workspaces          |
+- Delete all the created resources
+  ```hcl
+  terraform destroy -auto-approve
+  ```
