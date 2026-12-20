@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Managing Multiple Environments - Terraform Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css?family=Mulish:300,400,700,800|JetBrains+Mono:400,700&amp;display=fallback" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/codewizard.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css"/>
+<style>
+/* 4 fixed-width cards per row, equal width even when a chapter has fewer */
+.grid.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.grid.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.grid.grid-4{grid-template-columns:1fr}}
+/* yellow headers above the practice tasks */
+h2.tasks-head{color:#e0a458}
+/* yellow sub titles (lab titles on cards) */
+.card h3,.card h3 a{color:#f9b233}
+/* right "On this page" menu: fixed to the far right, clear of the
+   toggle-buttons row; the buttons stay at the content column's left */
+.lab-toc{right:24px;top:160px;max-height:calc(100vh - 190px)}
+.course-shell.has-extra .lab-toc{top:160px;max-height:calc(100vh - 190px)}
+/* toggle buttons: left-aligned, away from the right-hand menu */
+.sidebar-row.has-extra{justify-content:flex-start}
+</style>
+
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<a class="brand" aria-label="Terraform Workshop portal" href="../index.html">
+<span class="brand-text">Terraform Workshop <small>by Nir Geier</small></span></a>
+<nav class="nav-icons" aria-label="Main">
+<a class="portal-link" href="../index.html">Portal</a>
+<a href="https://github.com/nirgeier/TerraformLabs" target="_blank" rel="noopener" class="icon-link" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .31.21.67.8.55A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"></path></svg></a>
+<a href="https://www.linkedin.com/in/nirgeier/" target="_blank" rel="noopener" class="icon-link" aria-label="LinkedIn" title="LinkedIn"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8.16h4.56V23H.22V8.16zM8.34 8.16h4.37v2.02h.06c.61-1.16 2.1-2.38 4.32-2.38 4.62 0 5.47 3.04 5.47 7v8.2h-4.55v-7.27c0-1.73-.03-3.96-2.41-3.96-2.42 0-2.79 1.89-2.79 3.84V23H8.34V8.16z"></path></svg></a>
+<a href="https://discord.gg/U6xW23Ss" target="_blank" rel="noopener" class="icon-link" aria-label="Discord" title="Discord"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 00-4.89-1.52.07.07 0 00-.08.04c-.21.38-.44.87-.6 1.25-1.84-.27-3.67-.27-5.47 0-.16-.39-.4-.87-.61-1.25a.08.08 0 00-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 00-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.06a19.9 19.9 0 006 3.03.08.08 0 00.08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 00-.04-.11 13.1 13.1 0 01-1.87-.89.08.08 0 01-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 01.08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 01.08.01c.12.1.24.2.37.29a.08.08 0 01-.01.13c-.6.35-1.22.64-1.87.88a.08.08 0 00-.04.12c.36.7.77 1.36 1.22 2a.08.08 0 00.08.02 19.84 19.84 0 006.03-3.03.08.08 0 00.03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 00-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42z"></path></svg></a>
+<a href="https://wa.me/972548122310" target="_blank" rel="noopener" class="icon-link" aria-label="WhatsApp" title="WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.51.07-.78.36-.27.3-1.02 1-1.02 2.43s1.05 2.81 1.2 3c.15.2 2.07 3.16 5 4.43.7.3 1.25.48 1.68.62.7.22 1.34.19 1.85.11.56-.08 1.73-.71 1.97-1.39.24-.68.24-1.26.17-1.39-.07-.12-.27-.2-.57-.35z"></path></svg></a>
+</nav></div></header>
+<main>
+<section class="hero" style="padding:26px 0 20px"><div class="wrap">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><svg role="img" width="30" height="30" viewBox="0 0 24 24" fill="#7B42BC" xmlns="http://www.w3.org/2000/svg" aria-label="Terraform logo" style="flex-shrink:0"><title>Terraform</title><path d="M1.44 0v7.575l6.561 3.79V3.787zm21.12 4.227l-6.561 3.791v7.574l6.56-3.787zM8.72 4.23v7.575l6.561 3.787V8.018zm0 8.405v7.575L15.28 24v-7.578z"></path></svg><span class="kicker" style="margin:0">Lab 37 &middot; TerraformLabs</span><h1 style="font-size:1.7rem;margin:0">Managing Multiple Environments</h1></div>
+</div></section>
+<div class="lab-layout"><div class="course-shell has-extra">
+<div class="sidebar-row has-extra">
+<button type="button" class="sidebar-toggle" aria-expanded="false" aria-controls="course-sidenav" aria-label="Open navigation menu" title="Open navigation menu"><span class="sidebar-toggle-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span><span class="sidebar-toggle-label">All labs</span></button>
+<a class="sidebar-toggle sidebar-home" aria-label="Back to TerraformLabs main page" title="Back to TerraformLabs main page" href="../index.html"><span class="sidebar-toggle-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg></span><span class="sidebar-toggle-label">Back to course</span></a>
+<a class="sidebar-toggle" href="https://killercoda.com/codewizard/scenario/TerraformAWSLabs" target="_blank" rel="noreferrer" title="Run this lab live on Killercoda" aria-label="Run this lab live on Killercoda"><span class="sidebar-toggle-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 3.5h-3v9h9v-3M9.5 3.5h3v3M12.5 3.5 7.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="sidebar-toggle-label">Live lab on Killercoda</span></a>
+</div>
+<div class="layout">
+<nav class="sidebar-wrap" id="course-sidenav" hidden><aside class="sidenav" aria-label="Course navigation"><div class="group"><div class="group-title">Setup &amp; Terraform CLI</div><div><a href="01-Terraform-Environment-Setup.html">01 Terraform Environment Setup</a></div><div><a href="02-terraform-version.html">02 terraform version</a></div><div><a href="03-terraform-fmt.html">03 terraform fmt</a></div><div><a href="04-terraform-init.html">04 terraform init</a></div><div><a href="05-terraform-get.html">05 terraform get</a></div><div><a href="06-terraform-validate.html">06 terraform validate</a></div></div><div class="group"><div class="group-title">Core CLI Workflow</div><div><a href="07-terraform-plan.html">07 terraform plan</a></div><div><a href="08-terraform-apply.html">08 terraform apply</a></div><div><a href="09-terraform-destroy.html">09 terraform destroy</a></div><div><a href="10-terraform-refresh.html">10 terraform refresh</a></div><div><a href="11-terraform-show.html">11 terraform show</a></div><div><a href="12-terraform-output.html">12 terraform output</a></div><div><a href="13-terraform-plan-destroy-refresh-only.html">13 terraform plan -destroy &amp; -refresh-only</a></div><div><a href="14-terraform-apply-auto-approve-target-replace.html">14 terraform apply: -auto-approve, -target &amp; -replace</a></div></div><div class="group"><div class="group-title">State, Import &amp; Advanced CLI</div><div><a href="15-terraform-import-CLI-HCL-Hands-On.html">15 terraform import: CLI, HCL &amp; Hands-On</a></div><div><a href="16-terraform-state.html">16 terraform state</a></div><div><a href="17-terraform-state-mv-rm-replace.html">17 terraform state mv, rm &amp; replace</a></div><div><a href="18-terraform-console.html">18 terraform console</a></div><div><a href="19-terraform-graph.html">19 terraform graph</a></div><div><a href="20-terraform-taint-untaint.html">20 terraform taint &amp; untaint</a></div><div><a href="21-terraform-providers.html">21 terraform providers</a></div><div><a href="22-terraform-login-logout.html">22 terraform login &amp; logout</a></div><div><a href="23-terraform-force-unlock.html">23 terraform force-unlock</a></div></div><div class="group"><div class="group-title">Variables, Functions, Loops &amp; Data</div><div><a href="24-Variables-Outputs.html">24 Variables &amp; Outputs</a></div><div><a href="25-Functions-count-for-each-Loops.html">25 Functions: count, for_each &amp; Loops</a></div><div><a href="26-Functions-strings-collections-numbers.html">26 Functions: strings, collections &amp; numbers</a></div><div><a href="27-Functions-conditionals-try-can-conversions.html">27 Functions: conditionals, try/can &amp; conversions</a></div><div><a href="28-terraform-data-data-sources.html">28 terraform data: data sources</a></div></div><div class="group"><div class="group-title">Workspaces &amp; Modules</div><div><a href="29-Workspaces.html">29 Workspaces</a></div><div><a href="30-Modules.html">30 Modules</a></div></div><div class="group"><div class="group-title">Backends &amp; Templates</div><div><a href="31-Remote-State-S3-Backends.html">31 Remote State &amp; S3 Backends</a></div><div><a href="32-Templates-templatefile.html">32 Templates &amp; templatefile</a></div></div><div class="group"><div class="group-title">Kubernetes &amp; Helm</div><div><a href="33-Kubernetes-Provider.html">33 Kubernetes Provider</a></div><div><a href="34-Helm-Provider.html">34 Helm Provider</a></div></div><div class="group"><div class="group-title">Debugging &amp; Validation</div><div><a href="35-Debugging-Validation.html">35 Debugging &amp; Validation</a></div></div><div class="group"><div class="group-title">Drift &amp; Multiple Environments</div><div><a href="36-State-Drift-Reconciliation.html">36 State Drift &amp; Reconciliation</a></div><div><a class="active" href="37-Managing-Multiple-Environments.html">37 Managing Multiple Environments</a></div></div><div class="group"><div class="group-title">Testing, CI/CD &amp; Best Practices</div><div><a href="38-Testing-Terraform-Code.html">38 Testing Terraform Code</a></div><div><a href="39-CI-CD-GitHub-Actions-Workflows.html">39 CI/CD: GitHub Actions Workflows</a></div><div><a href="40-Best-Practices-Common-Mistakes.html">40 Best Practices &amp; Common Mistakes</a></div></div><div class="group"><div class="group-title">Capstone Project</div><div><a href="41-Capstone-AWS-App-with-Terraform.html">41 Capstone: AWS App with Terraform</a></div></div><div class="group"><div class="group-title">Packer &amp; Terraformer</div><div><a href="42-Packer-Building-Machine-Images.html">42 Packer: Building Machine Images</a></div><div><a href="43-Terraformer-Reverse-Terraform.html">43 Terraformer: Reverse Terraform</a></div></div><div class="group"><div class="group-title">Secrets Management with Vault</div><div><a href="44-Vault-Terraform-Secrets-Management.html">44 Vault + Terraform: Secrets Management</a></div></div></aside></nav>
+<div class="course-body"><div class="md"><div class="md">
+<h1>Managing Multiple Environments</h1>
+<p>Real projects need <strong>dev / staging / prod</strong> from the same code. This lab compares the two mainstream approaches - separate directories and workspaces - and wires each environment to its own remote state (covered in the DevOps Directive course, "Managing Multiple Environments", and in the Kubesimplify crash course).</p>
+<hr/>
+<h2 id="option-a-separate-directories-shared-modules"><span class="heading-num">01</span>Option A - separate directories + shared modules</h2>
+<p>The most explicit approach: one root configuration per environment, all reusing the same modules.</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-text">infra/
+  modules/
+    web/                    main.tf, variables.tf, outputs.tf
+  envs/
+    dev/
+      main.tf               module "web" { source = "../../modules/web" ... }
+      backend.tf            s3 key = "dev/terraform.tfstate"
+      dev.tfvars
+    prod/
+      main.tf               module "web" { source = "../../modules/web" ... }
+      backend.tf            s3 key = "prod/terraform.tfstate"
+      prod.tfvars</code></pre></div>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">
+terraform {
+  backend "s3" {
+    bucket         = "my-tf-state"
+    key            = "dev/terraform.tfstate"     # one state per environment
+    region         = "us-east-1"
+    dynamodb_table = "tf-locks"
+  }
+}</code></pre></div>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">cd envs/dev  &amp;&amp; terraform init &amp;&amp; terraform apply -var-file=dev.tfvars
+cd ../prod   &amp;&amp; terraform init &amp;&amp; terraform apply -var-file=prod.tfvars</code></pre></div>
+<p>Advantages: everything about an environment is visible in one folder; different provider accounts/regions per env are trivial; blast radius is physically separated.</p>
+<hr/>
+<h2 id="option-b-workspaces"><span class="heading-num">02</span>Option B - workspaces</h2>
+<p>Terraform's built-in mechanism: one configuration, several isolated state files selected by name (lesson 15 covers the commands):</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">terraform workspace new dev
+terraform workspace new prod
+terraform workspace select prod
+terraform apply -var="instance_count=3"</code></pre></div>
+<p>Each workspace keeps its own state; <code>terraform.workspace</code> lets the config branch on the environment:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">locals {
+  instance_count = terraform.workspace == "prod" ? 3 : 1
+}</code></pre></div>
+<div class="admonition warning"><div class="admonition-title">Warning</div><div class="admonition-body">Workspaces share the <em>same backend configuration</em> - you cannot point dev at one AWS account and prod at another. For that (and for per-env approval flows), separate directories win. Many teams therefore use workspaces only for short-lived feature environments.</div></div>
+<hr/>
+<h2 id="share-data-between-environments"><span class="heading-num">03</span>Share data between environments</h2>
+<p>Whatever the layout, environments consume each other through outputs:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">data "terraform_remote_state" "network" {
+  backend = "s3"
+  config = {
+    bucket = "my-tf-state"
+    key    = "dev/network/terraform.tfstate"
+    region = "us-east-1"
+  }
+}
+
+output "vpc_id" {
+  value = data.terraform_remote_state.network.outputs.vpc_id
+}</code></pre></div>
+<hr/>
+<h2 id="rule-of-thumb"><span class="heading-num">04</span>Rule of thumb</h2>
+<table><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody><tr><td>Different accounts / regions / VPCs</td><td>Separate directories</td></tr><tr><td>Identical infra, many temp envs</td><td>Workspaces</td></tr><tr><td>Team visibility &amp; PR-per-env</td><td>Separate directories</td></tr><tr><td>Quick local experiments</td><td>Workspaces or <code>local_file</code></td></tr></tbody></table>
+<hr/>
+<h2 id="cleanup"><span class="heading-num">05</span>Cleanup</h2>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">terraform workspace select default
+terraform workspace delete dev
+terraform workspace delete prod
+terraform destroy -auto-approve</code></pre></div>
+<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2><div class="tasks-toolbar"><p class="tasks-progress"><span class="tasks-count">0/1 tasks completed</span></p><button type="button" class="reset-btn">Reset progress</button></div><ul class="tasks-list" style="list-style:none;padding:0"><li class="task-item" data-task-id="37-1"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Guided Lab: Managing Multiple Environments&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">1.</span>Guided Lab: Managing Multiple Environments</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label">Before you start</div><ul><li>Work through the lesson material - every step comes from the TerraformLabs lab.<ul><li>Lab files: <a href="https://developer.hashicorp.com/terraform/language/state/workspaces">https://developer.hashicorp.com/terraform/language/state/workspaces</a></li><li>Use an isolated lab environment (minikube or a sandbox account) before touching real systems.</li></ul></li></ul></div><div class="task-field"><div class="task-label">Scope</div><ul><li>Option A - separate directories + shared modules<ul><li>Option B - workspaces</li><li>Share data between environments</li><li>Rule of thumb</li><li>Cleanup</li></ul></li></ul></div><div class="task-field"><div class="task-label">Exercises</div><ol><li>Work through "Option A - separate directories + shared modules" from the lesson and run it in your lab environment.</li><li>Work through "Option B - workspaces" from the lesson and run it in your lab environment.</li><li>Work through "Share data between environments" from the lesson and run it in your lab environment.</li><li>Work through "Rule of thumb" from the lesson and run it in your lab environment.</li><li>Work through "Cleanup" from the lesson and run it in your lab environment.</li><li>Change one parameter in each step and predict the outcome before running it.</li><li>Clean up: run <code>terraform destroy</code> and remove every generated file and workspace you created.</li></ol></div><div class="task-field"><div class="task-label">Goal</div><p>Finish with every documented step of the lab working in your environment.</p></div></div></div></li></ul></div>
+<div class="pager"><a href="36-State-Drift-Reconciliation.html"><span class="dir">Previous</span>State Drift &amp; Reconciliation</a><a style="text-align:right" href="38-Testing-Terraform-Code.html"><span class="dir">Next</span>Testing Terraform Code</a></div>
+</div></div></div>
+<aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#option-a-separate-directories-shared-modules"><span class="toc-num">01</span>Option A - separate directories + shared modules</a></li><li><a href="#option-b-workspaces"><span class="toc-num">02</span>Option B - workspaces</a></li><li><a href="#share-data-between-environments"><span class="toc-num">03</span>Share data between environments</a></li><li><a href="#rule-of-thumb"><span class="toc-num">04</span>Rule of thumb</a></li><li><a href="#cleanup"><span class="toc-num">05</span>Cleanup</a></li></ol></aside>
+</div></div></div>
+</main>
+<footer class="footer"><div class="wrap">
+<div class="social">
+<a href="https://github.com/nirgeier" target="_blank" rel="noopener" title="GitHub">GitHub</a>
+<a href="https://www.linkedin.com/in/nirgeier/" target="_blank" rel="noopener" title="LinkedIn">LinkedIn</a>
+<a href="https://discord.gg/U6xW23Ss" target="_blank" rel="noopener" title="Discord">Discord</a>
+<a href="https://wa.me/972548122310" target="_blank" rel="noopener" title="WhatsApp">WhatsApp</a>
+<a href="mailto:nirgeier@gmail.com" rel="noopener" title="nirgeier@gmail.com">nirgeier@gmail.com</a>
+</div>
+<div class="copyright">©2021-2026 Nir Geier</div>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.hljs)hljs.highlightAll();});</script>
+<script>
+// copy buttons
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.copy-btn');if(!b)return;
+  var wrap=b.closest('.code-wrap');if(!wrap)return;
+  var code=wrap.querySelector('code');if(!code)return;
+  navigator.clipboard.writeText(code.innerText).then(function(){
+    b.textContent='Copied';b.classList.add('is-copied');
+    setTimeout(function(){b.textContent='Copy';b.classList.remove('is-copied')},1500);
+  });
+});
+// sidenav toggle (left menu)
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button.sidebar-toggle[aria-controls="course-sidenav"]');
+  if(!t)return;
+  var nav=document.getElementById('course-sidenav');if(!nav)return;
+  var shell=document.querySelector('.course-shell');
+  var open=nav.hasAttribute('hidden');
+  if(open){nav.removeAttribute('hidden');if(shell)shell.classList.add('is-open');
+    t.classList.add('is-open');t.setAttribute('aria-expanded','true');
+    t.setAttribute('aria-label','Close navigation menu');t.title='Close navigation menu';}
+  else{nav.setAttribute('hidden','');if(shell)shell.classList.remove('is-open');
+    t.classList.remove('is-open');t.setAttribute('aria-expanded','false');
+    t.setAttribute('aria-label','Open navigation menu');t.title='Open navigation menu';}
+});
+// task expand/collapse + progress (checkboxes persisted in localStorage)
+(function(){
+  var items=[].slice.call(document.querySelectorAll('.task-item'));
+  if(!items.length)return;
+  var key='tf-course-tasks:'+location.pathname;
+  var done={};
+  try{done=JSON.parse(localStorage.getItem(key))||{};}catch(e){done={};}
+  function count(){
+    var n=items.filter(function(li){return li.classList.contains('is-done');}).length;
+    var c=document.querySelector('.tasks-count');
+    if(c)c.textContent=n+'/'+items.length+' tasks completed';
+  }
+  function save(){try{localStorage.setItem(key,JSON.stringify(done));}catch(e){}}
+  items.forEach(function(li){
+    var box=li.querySelector('.task-check');
+    var tog=li.querySelector('.task-toggle');
+    var body=li.querySelector('.task-body');
+    var id=li.getAttribute('data-task-id')||li.querySelector('.task-title').textContent.trim();
+    if(done[id]){li.classList.add('is-done');if(box)box.checked=true;}
+    if(tog&&body)tog.addEventListener('click',function(){
+      var open=body.hasAttribute('hidden');
+      if(open){body.removeAttribute('hidden');tog.setAttribute('aria-expanded','true');}
+      else{body.setAttribute('hidden','');tog.setAttribute('aria-expanded','false');}
+    });
+    if(box)box.addEventListener('change',function(){
+      li.classList.toggle('is-done',box.checked);
+      if(box.checked)done[id]=1;else delete done[id];
+      save();count();
+    });
+  });
+  var reset=document.querySelector('.reset-btn');
+  if(reset)reset.addEventListener('click',function(){
+    done={};save();
+    items.forEach(function(li){li.classList.remove('is-done');
+      var b=li.querySelector('.task-check');if(b)b.checked=false;});
+    count();
+  });
+  count();
+})();
+</script>
+</body>
+</html>

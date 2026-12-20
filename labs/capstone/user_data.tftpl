@@ -1,0 +1,13 @@
+#!/bin/bash
+# user_data skeleton for the capstone app server (lesson 27).
+# Injected via templatefile() - ${db_endpoint} comes from the module.
+yum update -y
+yum install -y mysql
+curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+yum install -y nodejs
+
+# clone the demo app and point it at the database
+git clone https://github.com/verma-kunal/nodejs-mysql /opt/app
+sed -i "s/localhost/${db_endpoint}/" /opt/app/db.js
+
+systemctl enable --now app || true

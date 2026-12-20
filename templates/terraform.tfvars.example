@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and adjust.
+# terraform.tfvars is gitignored on purpose - it holds your values.
+
+namespace_name = "codewizard"
+
+common_labels = {
+  managed-by = "terraform"
+  environment = "dev"
+}

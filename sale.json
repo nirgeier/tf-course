@@ -1,0 +1,326 @@
+{
+  "pricing": {
+    "regular": "497",
+    "promo": "97",
+    "discount": "80%"
+  },
+  "saleData": {
+    "logoEmoji": "🏗️",
+    "hero": {
+      "kicker": "Practical self-paced digital course · 27 lessons · from console clicks to code that manages your cloud",
+      "headline1": "Infrastructure as Code -",
+      "headline2": "with Terraform in 27 lessons",
+      "subEnd": "providers, resources, state, variables, modules and workspaces - your infrastructure, in code.",
+      "proof": "Every lesson includes a hands-on assignment - learn by doing, not just watching",
+      "note": "✅ 14-day money-back guarantee · ✅ Lifetime access · ✅ PDF guide · ✅ WhatsApp community",
+      "badges": [
+        "⚡ Hands-on assignments",
+        "🏗️ IaC from day one",
+        "Only ₪97"
+      ],
+      "mockup": {
+        "topbar": "terraform · aws-prod",
+        "ribbon": "Terraform · IaC · AWS/Azure/GCP",
+        "formula": "$ terraform apply # Plan: 12 to add, 0 to destroy",
+        "rows": [
+          {
+            "label": "init",
+            "values": [
+              "provider",
+              "backend",
+              "lock",
+              "✓"
+            ]
+          },
+          {
+            "label": "plan",
+            "values": [
+              "dry-run",
+              "diff",
+              "safe",
+              "✓"
+            ]
+          },
+          {
+            "label": "apply",
+            "values": [
+              "create",
+              "update",
+              "tag",
+              "✓"
+            ]
+          },
+          {
+            "label": "state",
+            "values": [
+              "remote",
+              "lock",
+              "import",
+              "✓"
+            ]
+          }
+        ],
+        "footer": [
+          "providers",
+          "resources",
+          "variables",
+          "modules",
+          "remote state",
+          "plan/apply"
+        ]
+      }
+    },
+    "pain": {
+      "lead": "Infrastructure managed by clicks is infrastructure you can't reproduce.",
+      "points": [
+        {
+          "icon": "🖱️",
+          "title": "Click-built infrastructure",
+          "text": "Everything configured manually in the console - impossible to reproduce, review, or hand over."
+        },
+        {
+          "icon": "👻",
+          "title": "Mysterious drift",
+          "text": "Someone changed something in the cloud and nobody knows what. The docs? Outdated."
+        },
+        {
+          "icon": "🔥",
+          "title": "One costly mistake",
+          "text": "A load balancer deleted by accident - and no way back."
+        },
+        {
+          "icon": "🐢",
+          "title": "Slow onboarding",
+          "text": "New team member? A week of manual setup instead of a single terraform apply."
+        }
+      ]
+    },
+    "transform": {
+      "lead": "No more blind copy-pasting of commands. A structured path that turns you into someone who truly understands.",
+      "rows": [
+        {
+          "before": "Manual clicks",
+          "after": "Code stored in git"
+        },
+        {
+          "before": "Mysterious drift",
+          "after": "One reliable state"
+        },
+        {
+          "before": "Costly mistakes",
+          "after": "Plan before every apply"
+        },
+        {
+          "before": "A week-long onboarding",
+          "after": "Apply in minutes"
+        }
+      ]
+    },
+    "solution": {
+      "lead": "A complete, practical self-paced course that walks you step by step from your very first command to professional-level work.",
+      "benefits": [
+        {
+          "icon": "🏗️",
+          "title": "Infrastructure as code",
+          "text": "VPC, servers, databases - all in files you can read, review and share."
+        },
+        {
+          "icon": "✍️",
+          "title": "Plan before apply",
+          "text": "See exactly what gets created and what gets destroyed - no surprises in the cloud."
+        },
+        {
+          "icon": "🧱",
+          "title": "Reusable modules",
+          "text": "Build once, use across every project."
+        },
+        {
+          "icon": "☁️",
+          "title": "Multi-cloud",
+          "text": "AWS, Azure and GCP - all in exactly the same language."
+        },
+        {
+          "icon": "🤝",
+          "title": "Team collaboration",
+          "text": "Remote state and locking - multiple people managing infrastructure without stepping on each other."
+        },
+        {
+          "icon": "🔁",
+          "title": "Full reproducibility",
+          "text": "Environment wiped? One apply brings it right back."
+        }
+      ]
+    },
+    "testimonials": {
+      "lead": "Meet the people who stopped copy-pasting commands and started understanding.",
+      "items": [
+        {
+          "name": "Roni Avidan",
+          "role": "Full Stack Developer",
+          "initial": "R",
+          "quote": "I started from absolute zero. Today Terraform is part of my daily toolkit - and I'm the one explaining to others how it works.",
+          "result": "First infrastructure in code",
+          "tint": "linear-gradient(135deg, #24292E, #F05133)"
+        },
+        {
+          "name": "Omer Bar",
+          "role": "DevOps Engineer",
+          "initial": "O",
+          "quote": "In a job interview I was asked to explain Terraform and IaC. I answered with confidence straight from the lessons - and got the job.",
+          "result": "A module of their own",
+          "tint": "linear-gradient(135deg, #0B5A2E, #21A366)"
+        },
+        {
+          "name": "Noa Gal",
+          "role": "QA moving into automation",
+          "initial": "N",
+          "quote": "What helped me most was the assignment after every lesson. After 27 lessons, careful plan/apply workflows - in practice, not theory.",
+          "result": "Careful plan/apply workflow",
+          "tint": "linear-gradient(135deg, #10A37F, #6EE7B7)"
+        },
+        {
+          "name": "Itai Mizrahi",
+          "role": "Entrepreneur & indie maker",
+          "initial": "I",
+          "quote": "My project has been running on Terraform since I finished the course. What used to look complicated is now routine.",
+          "result": "An environment rebuilt with one command",
+          "tint": "linear-gradient(135deg, #1D4ED8, #60A5FA)"
+        }
+      ]
+    },
+    "instructor": {
+      "emoji": "🏗️",
+      "bio1": "This course was built on years of working with Terraform in real projects - professional experience distilled into short, clear, practical lessons.",
+      "bio2": "The goal is real skill: understand, practice, and apply - with step-by-step guidance and a hands-on assignment at every stage."
+    },
+    "compare": {
+      "lead": "The difference between copy-pasting commands and true understanding - in one table.",
+      "rows": [
+        {
+          "item": "Infrastructure management",
+          "without": "Manual clicks",
+          "with": "Code stored in git"
+        },
+        {
+          "item": "Consistency",
+          "without": "Mysterious drift",
+          "with": "One reliable state"
+        },
+        {
+          "item": "Mistakes",
+          "without": "Costly mistakes",
+          "with": "Plan before every apply"
+        },
+        {
+          "item": "Onboarding",
+          "without": "A week-long onboarding",
+          "with": "Apply in minutes"
+        },
+        {
+          "item": "Support",
+          "without": "Alone, with random YouTube videos",
+          "with": "An active WhatsApp community"
+        },
+        {
+          "item": "Price",
+          "without": "Hours of searching and troubleshooting",
+          "with": "₪97, once"
+        }
+      ]
+    },
+    "marquee": [
+      "providers",
+      "resources",
+      "state",
+      "variables",
+      "outputs",
+      "modules",
+      "plan",
+      "apply",
+      "workspace",
+      "remote backend",
+      "for_each",
+      "IaC"
+    ],
+    "stats": {
+      "value": "#1",
+      "label": "The industry standard for Infrastructure as Code"
+    },
+    "steps": [
+      {
+        "icon": "🛒",
+        "title": "Click to buy",
+        "text": "Quick, secure checkout through WhatsApp, with fast answers to any question."
+      },
+      {
+        "icon": "🔓",
+        "title": "Get full access",
+        "text": "Your login details arrive together with the complete PDF guide."
+      },
+      {
+        "icon": "🚀",
+        "title": "Start learning",
+        "text": "Lesson by lesson, with hands-on assignments on real-world topics."
+      }
+    ],
+    "bonuses": [
+      {
+        "icon": "📘",
+        "title": "Complete PDF guide",
+        "text": "All 27 lessons in one beautifully formatted document - perfect for revisiting and comfortable studying.",
+        "value": "₪97"
+      },
+      {
+        "icon": "✅",
+        "title": "29 hands-on assignments",
+        "text": "Every lesson comes with a practical task on a real project.",
+        "value": "₪97"
+      },
+      {
+        "icon": "💬",
+        "title": "Active WhatsApp community",
+        "text": "A support group with fellow students, questions and answers.",
+        "value": "₪97"
+      },
+      {
+        "icon": "♾️",
+        "title": "Lifetime access",
+        "text": "Buy once - and get every new piece of content as it drops.",
+        "value": "₪97"
+      }
+    ],
+    "offer": {
+      "valueStack": "Total bundle value: ₪97+ · Today you pay only once"
+    },
+    "faqs": [
+      {
+        "q": "Who is this course for?",
+        "a": "Anyone who wants to genuinely work with Terraform: complete beginners who have never touched it, all the way to people who copy commands off the internet and want to understand them in depth."
+      },
+      {
+        "q": "How long does each lesson take?",
+        "a": "Each lesson is short and focused - about 10-15 minutes of reading, plus another 10 minutes for the assignment. At your own pace, anytime."
+      },
+      {
+        "q": "What do I need to get started?",
+        "a": "Just a computer. Everything we install during the course is free."
+      },
+      {
+        "q": "What exactly do I get?",
+        "a": "27 lessons + 29 hands-on assignments + a PDF guide + access to the WhatsApp community + future updates - with lifetime access."
+      },
+      {
+        "q": "Is there a guarantee?",
+        "a": "Yes. A 14-day money-back guarantee - if the course isn't right for you, you get a full refund, no questions asked."
+      },
+      {
+        "q": "How does purchasing work?",
+        "a": "Clicking the buy button opens a WhatsApp chat - confirm, receive your access, and start learning."
+      }
+    ],
+    "final": {
+      "h2": "Your infrastructure as code starts now",
+      "p": "27 lessons, hands-on assignments and a practical project - everything you need to work with Terraform confidently. Start today, at your own pace, with a full guarantee."
+    }
+  }
+}

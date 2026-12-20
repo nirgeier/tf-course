@@ -1,0 +1,108 @@
+This lab sets up everything you need for the rest of the course: Terraform itself,
+plus a local Kubernetes toolchain (minikube, kubectl, Helm) that the later labs use
+as a provider target - no cloud account required.
+
+---
+
+## What is Terraform?
+
+- IaC - **I**nfrastructure **A**s **C**ode.
+- Open source tool by HashiCorp.
+- Declarative language - you define **what** you want and Terraform figures out **how** to get there.
+- Terraform is mainly for infrastructure (IaC) and is based upon modules.
+
+### Key Features
+
+- **Infrastructure as Code** - infrastructure is described using a high-level
+  configuration syntax with HCL files. Since HCL files are text, they can be
+  stored in SCM (Git), shared, reused and versioned.
+- **Execution Plans** - `terraform plan` generates an execution plan (JSON).
+  It calculates the difference between the current state and the desired state
+  and describes exactly what Terraform will change, and in what order.
+- **Resource Graph** - Terraform builds a graph of all your resources and
+  executes changes to non-dependent resources in parallel.
+  `terraform graph` outputs a DOT file you can render:
+
+  ```sh
+  # macOS
+  brew install graphviz
+  # Linux
+  sudo apt-get install graphviz
+
+  terraform graph | dot -Tsvg > graph.svg
+  ```
+
+- **Automation** - many changes can be made to definitions without writing
+  additional code; common actions can be scripted.
+
+---
+
+## 01. Install
+
+### 01.01. Install minikube
+
+```sh
+# Install minikube
+curl -fsSL -o minikube \
+  https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 \
+  && chmod +x minikube
+```
+
+### 01.02. Install helm
+
+```sh
+# Install helm
+curl -fsSL -o get_helm.sh \
+  https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 \
+  && chmod 700 get_helm.sh \
+  && ./get_helm.sh
+```
+
+### 01.03. Install Terraform
+
+Install Terraform for your OS as described in the official docs:
+<https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli>.
+
+On macOS the fastest route is a package manager:
+
+```sh
+brew tap hashicorp/tap
+brew install hashicorp/tap/terraform
+```
+
+### 01.04. The automated installer
+
+The full interactive installation (minikube + helm + Terraform) is scripted:
+
+```sh
+./labs/00-Setup/setup.sh
+```
+
+---
+
+## 02. Verify installation
+
+```sh
+# check minikube
+minikube status
+
+# Check helm
+helm version
+
+# Check kubectl
+kubectl
+
+# Check terraform
+terraform version
+```
+
+Start the local cluster used by the Kubernetes labs later in the course:
+
+```sh
+minikube start
+```
+
+> **Tip**
+> If you are working in a Google Cloud Shell session, all of the tools are
+> **pre-installed** - skip the installation steps and jump straight to
+> verification.

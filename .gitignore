@@ -1,0 +1,12 @@
+# build artifacts
+.site-build/
+.site-build.tmp/
+.site-old.tmp/
+.site-build.lock
+.emulator-test/terraform.tfstate*
+__pycache__/
+*.pyc
+.DS_Store
+# terraform provider binaries / caches (huge)
+**/.terraform/
+**/.terraform.lock.hcl

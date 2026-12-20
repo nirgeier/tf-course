@@ -1,0 +1,22 @@
+{
+ "--primary": "#0F172A",
+ "--primary-dark": "#020617",
+ "--accent": "#06B6D4",
+ "--accent-light": "#67E8F9",
+ "--gradient-start": "#0F172A",
+ "--gradient-mid": "#155E75",
+ "--gradient-end": "#22D3EE",
+ "--bg": "#F8FAFC",
+ "--bg-card": "#FFFFFF",
+ "--text": "#1E293B",
+ "--text-light": "#94A3B8",
+ "--muted": "#64748B",
+ "--border": "#E2E8F0",
+ "--sidebar-bg": "#FFFFFF",
+ "--sidebar-width": "280px",
+ "--header-bg": "#FFFFFF",
+ "--header-border": "#E2E8F0",
+ "--hover-bg": "#ECFEFF",
+ "--active-bg": "#CFFAFE",
+ "--font": "'Heebo', system-ui, sans-serif"
+}

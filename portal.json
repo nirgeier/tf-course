@@ -1,0 +1,10 @@
+{
+ "icon": "🏗️",
+ "gradient": "linear-gradient(135deg, #0F172A, #155E75 50%, #22D3EE)",
+ "category": {
+  "en": "DevOps",
+  "es": "DevOps",
+  "he": "DevOps"
+ },
+ "status": "active"
+}

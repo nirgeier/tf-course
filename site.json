@@ -1,0 +1,39 @@
+{
+ "siteConfig": {
+  "title": "Terraform Course - Hands-On Labs",
+  "tagline": "TerraformLabs as a structured course: the full CLI workflow, variables, functions, workspaces, modules, remote state and backends, templates, the Kubernetes and Helm providers, debugging, drift, multiple environments, testing, CI/CD, a capstone AWS project, plus Packer image building, Terraformer and Vault - every lesson is a lab you run, no cloud account required.",
+  "email": "nirgeier@gmail.com",
+  "headerImage": "/courses/terraform-content/images/header.svg",
+  "lang": "en"
+ },
+ "socialLinks": {
+  "instagram": "https://www.instagram.com/nirgeier/",
+  "whatsapp": "https://chat.whatsapp.com/G37YgcUUr5W0PNMrwBRIuz"
+ },
+ "topNav": [
+  {
+   "href": "/",
+   "label": "Home"
+  },
+  {
+   "href": "/lessons",
+   "label": "Lessons"
+  },
+  {
+   "href": "/tasks",
+   "label": "Tasks"
+  }
+ ],
+ "sideNav": [
+  {
+   "href": "/lessons",
+   "label": "Lessons",
+   "icon": "⚙️"
+  },
+  {
+   "href": "/tasks",
+   "label": "Labs",
+   "icon": "🧪"
+  }
+ ]
+}

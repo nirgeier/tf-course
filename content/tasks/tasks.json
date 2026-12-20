@@ -1,0 +1,278 @@
+[
+ {
+  "id": 1,
+  "lesson": 1,
+  "title": "Guided Lab: Terraform Environment Setup",
+  "details": "tasks/task-01.md"
+ },
+ {
+  "id": 2,
+  "lesson": 2,
+  "title": "Guided Lab: terraform version",
+  "details": "tasks/task-33.md"
+ },
+ {
+  "id": 3,
+  "lesson": 3,
+  "title": "Guided Lab: terraform fmt",
+  "details": "tasks/task-34.md"
+ },
+ {
+  "id": 4,
+  "lesson": 4,
+  "title": "Guided Lab: terraform init",
+  "details": "tasks/task-02.md"
+ },
+ {
+  "id": 5,
+  "lesson": 5,
+  "title": "Guided Lab: terraform get",
+  "details": "tasks/task-03.md"
+ },
+ {
+  "id": 6,
+  "lesson": 6,
+  "title": "Guided Lab: terraform validate",
+  "details": "tasks/task-04.md"
+ },
+ {
+  "id": 7,
+  "lesson": 7,
+  "title": "Guided Lab: terraform plan",
+  "details": "tasks/task-05.md"
+ },
+ {
+  "id": 8,
+  "lesson": 8,
+  "title": "Guided Lab: terraform apply",
+  "details": "tasks/task-06.md"
+ },
+ {
+  "id": 9,
+  "lesson": 9,
+  "title": "Guided Lab: terraform destroy",
+  "details": "tasks/task-07.md"
+ },
+ {
+  "id": 10,
+  "lesson": 10,
+  "title": "Guided Lab: terraform refresh",
+  "details": "tasks/task-08.md"
+ },
+ {
+  "id": 11,
+  "lesson": 11,
+  "title": "Guided Lab: terraform show",
+  "details": "tasks/task-35.md"
+ },
+ {
+  "id": 12,
+  "lesson": 12,
+  "title": "Guided Lab: terraform output",
+  "details": "tasks/task-36.md"
+ },
+ {
+  "id": 13,
+  "lesson": 13,
+  "title": "Guided Lab: terraform plan -destroy & -refresh-only",
+  "details": "tasks/task-43.md"
+ },
+ {
+  "id": 14,
+  "lesson": 14,
+  "title": "Guided Lab: terraform apply flags",
+  "details": "tasks/task-44.md"
+ },
+ {
+  "id": 15,
+  "lesson": 15,
+  "title": "Guided Lab: terraform import - CLI, HCL & Hands-On",
+  "details": "tasks/task-09.md"
+ },
+ {
+  "id": 16,
+  "lesson": 16,
+  "title": "Guided Lab: terraform state",
+  "details": "tasks/task-10.md"
+ },
+ {
+  "id": 17,
+  "lesson": 17,
+  "title": "Guided Lab: terraform state mv, rm & replace",
+  "details": "tasks/task-42.md"
+ },
+ {
+  "id": 18,
+  "lesson": 18,
+  "title": "Guided Lab: terraform console",
+  "details": "tasks/task-37.md"
+ },
+ {
+  "id": 19,
+  "lesson": 19,
+  "title": "Guided Lab: terraform graph",
+  "details": "tasks/task-11.md"
+ },
+ {
+  "id": 20,
+  "lesson": 20,
+  "title": "Guided Lab: terraform taint & untaint",
+  "details": "tasks/task-12.md"
+ },
+ {
+  "id": 21,
+  "lesson": 21,
+  "title": "Guided Lab: terraform providers",
+  "details": "tasks/task-38.md"
+ },
+ {
+  "id": 22,
+  "lesson": 22,
+  "title": "Guided Lab: terraform login & logout",
+  "details": "tasks/task-39.md"
+ },
+ {
+  "id": 23,
+  "lesson": 23,
+  "title": "Guided Lab: terraform force-unlock",
+  "details": "tasks/task-40.md"
+ },
+ {
+  "id": 24,
+  "lesson": 24,
+  "title": "Guided Lab: Variables & Outputs",
+  "details": "tasks/task-13.md"
+ },
+ {
+  "id": 25,
+  "lesson": 25,
+  "title": "Guided Lab: Functions: count, for_each & Loops",
+  "details": "tasks/task-14.md"
+ },
+ {
+  "id": 26,
+  "lesson": 26,
+  "title": "Guided Lab: String, Collection & Numeric Functions",
+  "details": "tasks/task-46.md"
+ },
+ {
+  "id": 27,
+  "lesson": 27,
+  "title": "Guided Lab: Conditionals, try/can & Type Conversions",
+  "details": "tasks/task-47.md"
+ },
+ {
+  "id": 28,
+  "lesson": 28,
+  "title": "Guided Lab: Terraform data sources",
+  "details": "tasks/task-45.md"
+ },
+ {
+  "id": 29,
+  "lesson": 29,
+  "title": "Guided Lab: Workspaces",
+  "details": "tasks/task-15.md"
+ },
+ {
+  "id": 30,
+  "lesson": 30,
+  "title": "Guided Lab: Modules",
+  "details": "tasks/task-16.md"
+ },
+ {
+  "id": 31,
+  "lesson": 30,
+  "title": "Challenge: AWS: EC2, Volumes & Modules",
+  "details": "tasks/task-32.md"
+ },
+ {
+  "id": 32,
+  "lesson": 31,
+  "title": "Guided Lab: Remote State & S3 Backends",
+  "details": "tasks/task-17.md"
+ },
+ {
+  "id": 33,
+  "lesson": 32,
+  "title": "Guided Lab: Templates & templatefile",
+  "details": "tasks/task-18.md"
+ },
+ {
+  "id": 34,
+  "lesson": 33,
+  "title": "Guided Lab: Kubernetes Provider",
+  "details": "tasks/task-19.md"
+ },
+ {
+  "id": 35,
+  "lesson": 33,
+  "title": "Challenge: K8S & Terraform",
+  "details": "tasks/task-31.md"
+ },
+ {
+  "id": 36,
+  "lesson": 34,
+  "title": "Guided Lab: Helm Provider",
+  "details": "tasks/task-20.md"
+ },
+ {
+  "id": 37,
+  "lesson": 35,
+  "title": "Guided Lab: Debugging & Validation",
+  "details": "tasks/task-21.md"
+ },
+ {
+  "id": 38,
+  "lesson": 36,
+  "title": "Guided Lab: State Drift & Reconciliation",
+  "details": "tasks/task-22.md"
+ },
+ {
+  "id": 39,
+  "lesson": 37,
+  "title": "Guided Lab: Managing Multiple Environments",
+  "details": "tasks/task-23.md"
+ },
+ {
+  "id": 40,
+  "lesson": 38,
+  "title": "Guided Lab: Testing Terraform Code",
+  "details": "tasks/task-24.md"
+ },
+ {
+  "id": 41,
+  "lesson": 39,
+  "title": "Guided Lab: CI/CD: GitHub Actions Workflows",
+  "details": "tasks/task-25.md"
+ },
+ {
+  "id": 42,
+  "lesson": 40,
+  "title": "Guided Lab: Best Practices & Common Mistakes",
+  "details": "tasks/task-26.md"
+ },
+ {
+  "id": 43,
+  "lesson": 41,
+  "title": "Guided Lab: Capstone: AWS App with Terraform",
+  "details": "tasks/task-27.md"
+ },
+ {
+  "id": 44,
+  "lesson": 42,
+  "title": "Guided Lab: Packer: Building Machine Images",
+  "details": "tasks/task-28.md"
+ },
+ {
+  "id": 45,
+  "lesson": 43,
+  "title": "Guided Lab: Terraformer: Reverse Terraform",
+  "details": "tasks/task-29.md"
+ },
+ {
+  "id": 46,
+  "lesson": 44,
+  "title": "Guided Lab: Vault + Terraform: Secrets Management",
+  "details": "tasks/task-30.md"
+ }
+]
