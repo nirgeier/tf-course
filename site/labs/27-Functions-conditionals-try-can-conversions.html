@@ -16,8 +16,22 @@
 @media (max-width:640px){.grid.grid-4{grid-template-columns:1fr}}
 /* yellow headers above the practice tasks */
 h2.tasks-head{color:#e0a458}
+/* labs / tasks tabs on the index page */
+.tabs-bar{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);margin:26px 0 18px}
+.tab-btn{background:transparent;color:inherit;border:0;padding:10px 16px;font:inherit;cursor:pointer;opacity:.7;border-bottom:2px solid transparent}
+.tab-btn.is-active{opacity:1;border-bottom-color:#7B42BC}
+.tab-count{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(123,66,188,.3);font-size:.8em}
+.task-card{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.03)}
+.task-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.task-card-title{font-weight:700}
+.task-card-num{color:#7B42BC;font-weight:800}
+.task-card-hint{opacity:.5;font-size:.85em}
+.task-card-body{margin-top:10px}
+.task-card-link{margin-top:10px}
 /* yellow sub titles (lab titles on cards) */
 .card h3,.card h3 a{color:#f9b233}
+/* purple lab number labels - same as the active tab underline */
+.card .meta{color:#7B42BC}
 /* right "On this page" menu: fixed to the far right, clear of the
    toggle-buttons row; the buttons stay at the content column's left */
 .lab-toc{right:24px;top:160px;max-height:calc(100vh - 190px)}
@@ -117,7 +131,6 @@ locals {
 <ul><li><strong><code>for_each</code> with a list</strong> - error; use <code>toset(var.list)</code> or build a map with <code>for</code>.</li><li><strong><code>tonumber</code> on non-numeric input</strong> - raises; guard with <code>can(tonumber(x))</code> or <code>try</code>.</li><li><strong>Conditional with mismatched types</strong> - <code>cond ? "yes" : 1</code> is invalid; both branches must share a type.</li><li><strong><code>file()</code> without <code>fileexists</code>/<code>try</code></strong> - a missing optional file fails the whole plan.</li><li><strong>Comparing numbers as strings</strong> - <code>"5" &gt; "10"</code> is true lexicographically; convert with <code>tonumber</code> first.</li></ul>
 <h2 id="hands-on"><span class="heading-num">08</span>Hands-On</h2>
 <ol><li>Evaluate every expression in sections 01-04 in <code>terraform console</code>.</li><li>Write a <code>locals</code> block with a <code>try</code> fallback chain for an instance type and test it with and without the override variable.</li><li>Compute subnets with <code>cidrsubnet</code> + <code>range</code> when none are provided (section 05).</li><li>Break one expression on purpose (missing file, wrong type) and watch the error message - then repair it with <code>try</code>/<code>can</code>.</li></ol>
-<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2><div class="tasks-toolbar"><p class="tasks-progress"><span class="tasks-count">0/1 tasks completed</span></p><button type="button" class="reset-btn">Reset progress</button></div><ul class="tasks-list" style="list-style:none;padding:0"><li class="task-item" data-task-id="27-1"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Guided Lab: Functions: conditionals, try/can &amp; conversions&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">1.</span>Guided Lab: Functions: conditionals, try/can &amp; conversions</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label">Before you start</div><ul><li>Work through the lesson material - every step comes from the TerraformLabs lab.<ul><li>Lab files: <a href="https://github.com/nirgeier/TerraformLabs/blob/main">https://github.com/nirgeier/TerraformLabs/blob/main</a></li><li>Use an isolated lab environment (minikube or a sandbox account) before touching real systems.</li></ul></li></ul></div><div class="task-field"><div class="task-label">Scope</div><ul><li>Terraform docs - conditional expressions, try/can &amp; type conversions<ul><li>Conditional expressions</li><li>try() and can() - safe evaluation</li><li>Type constraints and conversions</li><li>Optional attributes and defaults</li><li>Putting it together - a resilient expression</li><li>Common mistakes</li><li>Hands-On</li></ul></li></ul></div><div class="task-field"><div class="task-label">Exercises</div><ol><li>Work through "Terraform docs - conditional expressions, try/can &amp; type conversions" from the lesson and run it in your lab environment.</li><li>Work through "Conditional expressions" from the lesson and run it in your lab environment.</li><li>Work through "try() and can() - safe evaluation" from the lesson and run it in your lab environment.</li><li>Work through "Type constraints and conversions" from the lesson and run it in your lab environment.</li><li>Work through "Optional attributes and defaults" from the lesson and run it in your lab environment.</li><li>Work through "Putting it together - a resilient expression" from the lesson and run it in your lab environment.</li><li>Work through "Common mistakes" from the lesson and run it in your lab environment.</li><li>Work through "Hands-On" from the lesson and run it in your lab environment.</li><li>Change one parameter in each step and predict the outcome before running it.</li><li>Clean up: run <code>terraform destroy</code> and remove every generated file and workspace you created.</li></ol></div><div class="task-field"><div class="task-label">Goal</div><p>Finish with every documented step of the lab working in your environment.</p></div></div></div></li></ul></div>
 <div class="pager"><a href="26-Functions-strings-collections-numbers.html"><span class="dir">Previous</span>Functions: strings, collections &amp; numbers</a><a style="text-align:right" href="28-terraform-data-data-sources.html"><span class="dir">Next</span>terraform data: data sources</a></div>
 </div></div></div>
 <aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#terraform-docs-conditional-expressions-try-can-type-conversions"><span class="toc-num">01</span>Terraform docs - conditional expressions, try/can &amp; type conversions</a></li><li><a href="#conditional-expressions"><span class="toc-num">02</span>Conditional expressions</a></li><li><a href="#try-and-can-safe-evaluation"><span class="toc-num">03</span>try() and can() - safe evaluation</a></li><li><a href="#type-constraints-and-conversions"><span class="toc-num">04</span>Type constraints and conversions</a></li><li><a href="#optional-attributes-and-defaults"><span class="toc-num">05</span>Optional attributes and defaults</a></li><li><a href="#putting-it-together-a-resilient-expression"><span class="toc-num">06</span>Putting it together - a resilient expression</a></li><li><a href="#common-mistakes"><span class="toc-num">07</span>Common mistakes</a></li><li><a href="#hands-on"><span class="toc-num">08</span>Hands-On</a></li></ol></aside>
@@ -199,6 +212,16 @@ document.addEventListener('click',function(e){
   });
   count();
 })();
+// labs / tasks tabs (index page)
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.tab-btn');if(!b)return;
+  var name=b.getAttribute('data-tab');
+  document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.toggle('is-active',x===b);});
+  ['labs','tasks'].forEach(function(n){
+    var p=document.getElementById('tab-'+n);
+    if(p){if(n===name)p.removeAttribute('hidden');else p.setAttribute('hidden','');}
+  });
+});
 </script>
 </body>
 </html>

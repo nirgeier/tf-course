@@ -16,8 +16,22 @@
 @media (max-width:640px){.grid.grid-4{grid-template-columns:1fr}}
 /* yellow headers above the practice tasks */
 h2.tasks-head{color:#e0a458}
+/* labs / tasks tabs on the index page */
+.tabs-bar{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);margin:26px 0 18px}
+.tab-btn{background:transparent;color:inherit;border:0;padding:10px 16px;font:inherit;cursor:pointer;opacity:.7;border-bottom:2px solid transparent}
+.tab-btn.is-active{opacity:1;border-bottom-color:#7B42BC}
+.tab-count{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(123,66,188,.3);font-size:.8em}
+.task-card{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.03)}
+.task-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.task-card-title{font-weight:700}
+.task-card-num{color:#7B42BC;font-weight:800}
+.task-card-hint{opacity:.5;font-size:.85em}
+.task-card-body{margin-top:10px}
+.task-card-link{margin-top:10px}
 /* yellow sub titles (lab titles on cards) */
 .card h3,.card h3 a{color:#f9b233}
+/* purple lab number labels - same as the active tab underline */
+.card .meta{color:#7B42BC}
 /* right "On this page" menu: fixed to the far right, clear of the
    toggle-buttons row; the buttons stay at the content column's left */
 .lab-toc{right:24px;top:160px;max-height:calc(100vh - 190px)}
@@ -144,7 +158,6 @@ docker run --rm -p 8080:80 &lt;image&gt;   # then open http://localhost:8080</co
 <h2 id="cleanup"><span class="heading-num">05</span>Cleanup</h2>
 <div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">docker images                      # list the images you built
 docker rmi &lt;image-id&gt;               # remove them</code></pre></div>
-<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2><div class="tasks-toolbar"><p class="tasks-progress"><span class="tasks-count">0/1 tasks completed</span></p><button type="button" class="reset-btn">Reset progress</button></div><ul class="tasks-list" style="list-style:none;padding:0"><li class="task-item" data-task-id="42-1"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Guided Lab: Packer: Building Machine Images&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">1.</span>Guided Lab: Packer: Building Machine Images</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label">Before you start</div><ul><li>Work through the lesson material - every step comes from the TerraformLabs lab.<ul><li>Lab files: <a href="https://github.com/nirgeier/TerraformLabs/blob/main/Labs/11-Packer">https://github.com/nirgeier/TerraformLabs/blob/main/Labs/11-Packer</a></li><li>Use an isolated lab environment (minikube or a sandbox account) before touching real systems.</li></ul></li></ul></div><div class="task-field"><div class="task-label">Scope</div><ul><li>Basic: build an alpine Docker image<ul><li>Customising the image: Dockerfile-style changes</li><li>A real-world image: nginx</li><li>Where Packer fits with Terraform</li><li>Cleanup</li></ul></li></ul></div><div class="task-field"><div class="task-label">Exercises</div><ol><li>Work through "Basic: build an alpine Docker image" from the lesson and run it in your lab environment.</li><li>Work through "Customising the image: Dockerfile-style changes" from the lesson and run it in your lab environment.</li><li>Work through "A real-world image: nginx" from the lesson and run it in your lab environment.</li><li>Work through "Where Packer fits with Terraform" from the lesson and run it in your lab environment.</li><li>Work through "Cleanup" from the lesson and run it in your lab environment.</li><li>Change one parameter in each step and predict the outcome before running it.</li><li>Clean up: run <code>terraform destroy</code> and remove every generated file and workspace you created.</li></ol></div><div class="task-field"><div class="task-label">Goal</div><p>Finish with every documented step of the lab working in your environment.</p></div></div></div></li></ul></div>
 <div class="pager"><a href="41-Capstone-AWS-App-with-Terraform.html"><span class="dir">Previous</span>Capstone: AWS App with Terraform</a><a style="text-align:right" href="43-Terraformer-Reverse-Terraform.html"><span class="dir">Next</span>Terraformer: Reverse Terraform</a></div>
 </div></div></div>
 <aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#basic-build-an-alpine-docker-image"><span class="toc-num">01</span>Basic: build an alpine Docker image</a></li><li><a href="#customising-the-image-dockerfile-style-changes"><span class="toc-num">02</span>Customising the image: Dockerfile-style changes</a></li><li><a href="#a-real-world-image-nginx"><span class="toc-num">03</span>A real-world image: nginx</a></li><li><a href="#where-packer-fits-with-terraform"><span class="toc-num">04</span>Where Packer fits with Terraform</a></li><li><a href="#cleanup"><span class="toc-num">05</span>Cleanup</a></li></ol></aside>
@@ -226,6 +239,16 @@ document.addEventListener('click',function(e){
   });
   count();
 })();
+// labs / tasks tabs (index page)
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.tab-btn');if(!b)return;
+  var name=b.getAttribute('data-tab');
+  document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.toggle('is-active',x===b);});
+  ['labs','tasks'].forEach(function(n){
+    var p=document.getElementById('tab-'+n);
+    if(p){if(n===name)p.removeAttribute('hidden');else p.setAttribute('hidden','');}
+  });
+});
 </script>
 </body>
 </html>

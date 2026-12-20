@@ -10,6 +10,7 @@
   - Calling a module
   - Module sources
   - The globals pattern
+  - Build your own module from scratch
   - Explore the module interactively
   - Cleanup
 
@@ -18,10 +19,11 @@
 2. Work through "Calling a module" from the lesson and run it in your lab environment.
 3. Work through "Module sources" from the lesson and run it in your lab environment.
 4. Work through "The globals pattern" from the lesson and run it in your lab environment.
-5. Work through "Explore the module interactively" from the lesson and run it in your lab environment.
-6. Work through "Cleanup" from the lesson and run it in your lab environment.
-7. Change one parameter in each step and predict the outcome before running it.
-8. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
+5. Work through "Build your own module from scratch" from the lesson and run it in your lab environment.
+6. Work through "Explore the module interactively" from the lesson and run it in your lab environment.
+7. Work through "Cleanup" from the lesson and run it in your lab environment.
+8. Change one parameter in each step and predict the outcome before running it.
+9. Clean up: run `terraform destroy` and remove every generated file and workspace you created.
 
 ## Goal
 Finish with every documented step of the lab working in your environment.

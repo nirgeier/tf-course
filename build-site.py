@@ -117,6 +117,16 @@ document.addEventListener('click',function(e){
   });
   count();
 })();
+// labs / tasks tabs (index page)
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.tab-btn');if(!b)return;
+  var name=b.getAttribute('data-tab');
+  document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.toggle('is-active',x===b);});
+  ['labs','tasks'].forEach(function(n){
+    var p=document.getElementById('tab-'+n);
+    if(p){if(n===name)p.removeAttribute('hidden');else p.setAttribute('hidden','');}
+  });
+});
 </script>'''
 
 # ---------------------------------------------------------------- markdown
@@ -300,8 +310,22 @@ def page(title: str, body: str, extra_head: str = "", root: str = "") -> str:
 @media (max-width:640px){{.grid.grid-4{{grid-template-columns:1fr}}}}
 /* yellow headers above the practice tasks */
 h2.tasks-head{{color:#e0a458}}
+/* labs / tasks tabs on the index page */
+.tabs-bar{{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);margin:26px 0 18px}}
+.tab-btn{{background:transparent;color:inherit;border:0;padding:10px 16px;font:inherit;cursor:pointer;opacity:.7;border-bottom:2px solid transparent}}
+.tab-btn.is-active{{opacity:1;border-bottom-color:#7B42BC}}
+.tab-count{{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(123,66,188,.3);font-size:.8em}}
+.task-card{{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.03)}}
+.task-card summary{{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}}
+.task-card-title{{font-weight:700}}
+.task-card-num{{color:#7B42BC;font-weight:800}}
+.task-card-hint{{opacity:.5;font-size:.85em}}
+.task-card-body{{margin-top:10px}}
+.task-card-link{{margin-top:10px}}
 /* yellow sub titles (lab titles on cards) */
 .card h3,.card h3 a{{color:#f9b233}}
+/* purple lab number labels - same as the active tab underline */
+.card .meta{{color:#7B42BC}}
 /* right "On this page" menu: fixed to the far right, clear of the
    toggle-buttons row; the buttons stay at the content column's left */
 .lab-toc{{right:24px;top:160px;max-height:calc(100vh - 190px)}}
@@ -335,18 +359,46 @@ def build_index(lessons, chapters, tasks_by_lesson):
                 f'<p class="card-desc">{html.escape(l["summary"])}</p>'
                 f'<div class="card-actions"><a class="btn" href="labs/{slug}.html">Open lab</a></div></div>')
         cards.append('</div></div></div>')
+    task_items = []
+    for tid in sorted(tasks_by_lesson):
+        l = lessons[tid - 1]
+        slug = f'{tid:02d}-{slugify(l["title"])}'
+        for t in tasks_by_lesson[tid]:
+            tf = CONTENT / t["details"]
+            tmd = tf.read_text(encoding="utf-8") if tf.exists() else ""
+            task_items.append(
+                f'<details class="task-card"><summary>'
+                f'<span class="task-card-title"><span class="task-card-num">Lab {tid:02d}</span> &middot; {html.escape(t["title"])}</span>'
+                f'<span class="task-card-hint">expand</span></summary>'
+                f'<div class="task-card-body">{task_fields(tmd)}</div>'
+                f'<p class="task-card-link"><a class="btn" href="labs/{slug}.html">Open Lab {tid:02d}</a></p>'
+                f'</details>')
+    tabs_html, task_panel = "", ""
+    if task_items:
+        tabs_html = (
+            '<section class="page-tabs"><div class="wrap"><div class="tabs-bar">'
+            '<button type="button" class="tab-btn is-active" data-tab="labs">Labs</button>'
+            f'<button type="button" class="tab-btn" data-tab="tasks">Tasks '
+            f'<span class="tab-count">{len(task_items)}</span></button>'
+            '</div></div></section>')
+        task_panel = (
+            '<div id="tab-tasks" hidden><div class="wrap">'
+            '<h2 class="tasks-head">All tasks</h2>'
+            + "".join(task_items) + '</div></div>')
     body = f'''<main>
 <section class="hero"><div class="wrap">
 <div class="kicker">{KICKER}</div>
 <h1 style="display:flex;align-items:center;gap:12px">{TERRAFORM_SVG}<span>Learn <em>Terraform</em> by doing</span></h1>
-<p>{len(lessons)} hands-on labs covering Terraform in depth: the CLI workflow, providers, variables, state, modules and workspaces - then a full infrastructure stack through the Kubernetes and Helm providers, drift, testing, CI/CD and a capstone AWS project. Each lab ends with practice tasks.</p>
+<p>{len(lessons)} hands-on labs covering Terraform in depth: the CLI workflow, providers, variables, state, modules and workspaces - then a full infrastructure stack through the Kubernetes and Helm providers, drift, testing, CI/CD and a capstone AWS project.</p>
 </div></section>
 <section class="info-band"><div class="wrap info-grid">
 <div class="info-item"><div class="k">Audience</div><div class="v">DevOps Engineers / Cloud Architects / Developers</div></div>
-<div class="info-item"><div class="k">Format</div><div class="v">Each lab: in-depth guide + practice tasks</div></div>
+<div class="info-item"><div class="k">Format</div><div class="v">Each lab: in-depth guide + hands-on steps</div></div>
 <div class="info-item"><div class="k">Hands-on</div><div class="v">Local install + local minikube cluster</div></div>
 </div></section>
-{''.join(cards)}
+{tabs_html}
+<div id="tab-labs">{''.join(cards)}</div>
+{task_panel}
 </main>'''
     return page(TITLE, body)
 
@@ -387,7 +439,7 @@ def task_fields(tmd: str) -> str:
                       f'{body_html}</div>')
     return "".join(fields)
 
-def build_lab(lid, lesson, lessons, chapters, tasks, prev_id, next_id):
+def build_lab(lid, lesson, lessons, chapters, prev_id, next_id):
     md = (CONTENT / lesson["file"]).read_text(encoding="utf-8")
     body_html, toc = md_to_html(md)
     # sidenav grouped by chapter
@@ -400,31 +452,6 @@ def build_lab(lid, lesson, lessons, chapters, tasks, prev_id, next_id):
             active = ' class="active"' if clid == lid else ''
             nav.append(f'<div><a{active} href="{cslug}.html">{clid:02d} {html.escape(cl["title"])}</a></div>')
         nav.append('</div>')
-    # tasks panel (collapsible items + checkboxes with persisted progress)
-    task_html = []
-    for idx, t in enumerate(tasks, start=1):
-        tf = CONTENT / t["details"]
-        tmd = tf.read_text(encoding="utf-8") if tf.exists() else ""
-        title = html.escape(t["title"])
-        task_html.append(
-            f'<li class="task-item" data-task-id="{lid:02d}-{idx}">'
-            f'<div class="task-row-wrap">'
-            f'<span class="task-check-wrap"><input type="checkbox" class="task-check" '
-            f'aria-label="Mark &quot;{title}&quot; as done"/></span>'
-            f'<button type="button" class="task-toggle" aria-expanded="false">'
-            f'<span class="task-title"><span class="task-num">{idx}.</span>{title}</span>'
-            f'<span class="task-chevron" aria-hidden="true">&#8964;</span></button></div>'
-            f'<div class="task-body" hidden><div class="task-body-inner">'
-            f'{task_fields(tmd)}</div></div></li>')
-    tasks_panel = ""
-    if task_html:
-        tasks_panel = (
-            '<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2>'
-            '<div class="tasks-toolbar">'
-            f'<p class="tasks-progress"><span class="tasks-count">0/{len(tasks)} tasks completed</span></p>'
-            '<button type="button" class="reset-btn">Reset progress</button></div>'
-            '<ul class="tasks-list" style="list-style:none;padding:0">'
-            + "".join(task_html) + '</ul></div>')
     # right-hand "On this page" menu
     toc_html = ""
     if toc:
@@ -462,7 +489,6 @@ def build_lab(lid, lesson, lessons, chapters, tasks, prev_id, next_id):
 <div class="course-body"><div class="md"><div class="md">
 <h1>{html.escape(lesson["title"])}</h1>
 {body_html}
-{tasks_panel}
 <div class="pager">{''.join(pager)}</div>
 </div></div></div>
 {toc_html}
@@ -527,8 +553,7 @@ def _build():
     for idx, l in enumerate(lessons):
         prev_id = ids[idx - 1] if idx > 0 else None
         next_id = ids[idx + 1] if idx + 1 < len(ids) else None
-        html_txt = build_lab(l["id"], l, lessons, chapters,
-                             tasks_by_lesson.get(l["id"], []), prev_id, next_id)
+        html_txt = build_lab(l["id"], l, lessons, chapters, prev_id, next_id)
         (stage / "labs" / f'{l["id"]:02d}-{slugify(l["title"])}.html').write_text(
             html_txt, encoding="utf-8")
 

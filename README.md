@@ -46,8 +46,8 @@ terraform-content/
   nine **AWS Emulator labs** of the Killercoda Terraform AWS Labs scenario.
 - **46 tasks** - 44 *Guided Labs* (one per lesson, platform house style:
   Before you start / Scope / Exercises / Goal) plus 2 *Challenges* from
-  TerraformLabs (`Task.md`, `AWS-task.md`). The nine AWS Emulator
-  lessons (31-39) are pure labs and ship no separate task.
+  TerraformLabs (`Task.md`, `AWS-task.md`). The AWS Emulator lessons
+  (45-53) ship no separate task - the lesson is the lab.
 
 ## Chapter map (mirrors the 3-day Terraform-Course)
 

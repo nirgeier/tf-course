@@ -16,8 +16,22 @@
 @media (max-width:640px){.grid.grid-4{grid-template-columns:1fr}}
 /* yellow headers above the practice tasks */
 h2.tasks-head{color:#e0a458}
+/* labs / tasks tabs on the index page */
+.tabs-bar{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);margin:26px 0 18px}
+.tab-btn{background:transparent;color:inherit;border:0;padding:10px 16px;font:inherit;cursor:pointer;opacity:.7;border-bottom:2px solid transparent}
+.tab-btn.is-active{opacity:1;border-bottom-color:#7B42BC}
+.tab-count{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(123,66,188,.3);font-size:.8em}
+.task-card{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.03)}
+.task-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.task-card-title{font-weight:700}
+.task-card-num{color:#7B42BC;font-weight:800}
+.task-card-hint{opacity:.5;font-size:.85em}
+.task-card-body{margin-top:10px}
+.task-card-link{margin-top:10px}
 /* yellow sub titles (lab titles on cards) */
 .card h3,.card h3 a{color:#f9b233}
+/* purple lab number labels - same as the active tab underline */
+.card .meta{color:#7B42BC}
 /* right "On this page" menu: fixed to the far right, clear of the
    toggle-buttons row; the buttons stay at the content column's left */
 .lab-toc{right:24px;top:160px;max-height:calc(100vh - 190px)}
@@ -136,7 +150,6 @@ resource "aws_instance" "web" {
 <ul><li><strong>Data is read at plan time.</strong> If the underlying thing changes afterwards, the plan keeps the old value until you re-plan (<code>terraform plan -refresh=true</code> or a plain re-plan).</li><li><strong>Reads cost API calls and time</strong> - on big estates prefer filters that narrow results, and avoid re-reading the same data in loops when a <code>for_each</code> map would do.</li><li><strong>Missing resources produce errors, not empty values</strong> - a data block whose filter matches nothing fails the plan with a clear message; that is the safe failure mode.</li><li><strong>Data never appears in state as managed</strong> - <code>terraform state list</code> will not show it; deleting the external thing breaks your next plan, not your apply.</li><li><strong>Sensitive attributes</strong>: mark outputs that carry secrets with <code>sensitive = true</code> as usual - data does not change that.</li></ul>
 <h2 id="hands-on"><span class="heading-num">09</span>Hands-On</h2>
 <ol><li>In your sandbox, look up an existing resource with a data source (an AMI, an existing VPC, or a Kubernetes namespace).</li><li>Reference it from a <code>resource</code> block and apply - confirm the plan shows "read", not "create", for the data block.</li><li>Re-run the plan after the external value changes and observe the stale-read behaviour; re-plan to see it update.</li><li>Read another stack's outputs with <code>terraform_remote_state</code> and wire one value through.</li><li>Fetch a URL with <code>data.http</code> and use the value in a <code>templatefile</code>.</li></ol>
-<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2><div class="tasks-toolbar"><p class="tasks-progress"><span class="tasks-count">0/1 tasks completed</span></p><button type="button" class="reset-btn">Reset progress</button></div><ul class="tasks-list" style="list-style:none;padding:0"><li class="task-item" data-task-id="28-1"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Guided Lab: terraform data: data sources&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">1.</span>Guided Lab: terraform data: data sources</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label">Before you start</div><ul><li>Work through the lesson material - every step comes from the TerraformLabs lab.<ul><li>Lab files: <a href="https://github.com/nirgeier/TerraformLabs/blob/main">https://github.com/nirgeier/TerraformLabs/blob/main</a></li><li>Use an isolated lab environment (minikube or a sandbox account) before touching real systems.</li></ul></li></ul></div><div class="task-field"><div class="task-label">Scope</div><ul><li>Terraform docs - data sources<ul><li>Anatomy of a data block</li><li>Meta-arguments: count, for_each, depends_on, provider</li><li>The data sources you will use most</li><li>terraform_remote_state - the glue between stacks</li><li>External and HTTP data</li><li>When to use data vs variables vs resources</li><li>Pitfalls</li><li>Hands-On</li></ul></li></ul></div><div class="task-field"><div class="task-label">Exercises</div><ol><li>Work through "Terraform docs - data sources" from the lesson and run it in your lab environment.</li><li>Work through "Anatomy of a data block" from the lesson and run it in your lab environment.</li><li>Work through "Meta-arguments: count, for_each, depends_on, provider" from the lesson and run it in your lab environment.</li><li>Work through "The data sources you will use most" from the lesson and run it in your lab environment.</li><li>Work through "terraform_remote_state - the glue between stacks" from the lesson and run it in your lab environment.</li><li>Work through "External and HTTP data" from the lesson and run it in your lab environment.</li><li>Work through "When to use data vs variables vs resources" from the lesson and run it in your lab environment.</li><li>Work through "Pitfalls" from the lesson and run it in your lab environment.</li><li>Work through "Hands-On" from the lesson and run it in your lab environment.</li><li>Change one parameter in each step and predict the outcome before running it.</li><li>Clean up: run <code>terraform destroy</code> and remove every generated file and workspace you created.</li></ol></div><div class="task-field"><div class="task-label">Goal</div><p>Finish with every documented step of the lab working in your environment.</p></div></div></div></li></ul></div>
 <div class="pager"><a href="27-Functions-conditionals-try-can-conversions.html"><span class="dir">Previous</span>Functions: conditionals, try/can &amp; conversions</a><a style="text-align:right" href="29-Workspaces.html"><span class="dir">Next</span>Workspaces</a></div>
 </div></div></div>
 <aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#terraform-docs-data-sources"><span class="toc-num">01</span>Terraform docs - data sources</a></li><li><a href="#anatomy-of-a-data-block"><span class="toc-num">02</span>Anatomy of a data block</a></li><li><a href="#meta-arguments-count-for-each-depends-on-provider"><span class="toc-num">03</span>Meta-arguments: count, for_each, depends_on, provider</a></li><li><a href="#the-data-sources-you-will-use-most"><span class="toc-num">04</span>The data sources you will use most</a></li><li><a href="#terraform-remote-state-the-glue-between-stacks"><span class="toc-num">05</span>terraform_remote_state - the glue between stacks</a></li><li><a href="#external-and-http-data"><span class="toc-num">06</span>External and HTTP data</a></li><li><a href="#when-to-use-data-vs-variables-vs-resources"><span class="toc-num">07</span>When to use data vs variables vs resources</a></li><li><a href="#pitfalls"><span class="toc-num">08</span>Pitfalls</a></li><li><a href="#hands-on"><span class="toc-num">09</span>Hands-On</a></li></ol></aside>
@@ -218,6 +231,16 @@ document.addEventListener('click',function(e){
   });
   count();
 })();
+// labs / tasks tabs (index page)
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.tab-btn');if(!b)return;
+  var name=b.getAttribute('data-tab');
+  document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.toggle('is-active',x===b);});
+  ['labs','tasks'].forEach(function(n){
+    var p=document.getElementById('tab-'+n);
+    if(p){if(n===name)p.removeAttribute('hidden');else p.setAttribute('hidden','');}
+  });
+});
 </script>
 </body>
 </html>

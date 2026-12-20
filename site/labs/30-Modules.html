@@ -16,8 +16,22 @@
 @media (max-width:640px){.grid.grid-4{grid-template-columns:1fr}}
 /* yellow headers above the practice tasks */
 h2.tasks-head{color:#e0a458}
+/* labs / tasks tabs on the index page */
+.tabs-bar{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.14);margin:26px 0 18px}
+.tab-btn{background:transparent;color:inherit;border:0;padding:10px 16px;font:inherit;cursor:pointer;opacity:.7;border-bottom:2px solid transparent}
+.tab-btn.is-active{opacity:1;border-bottom-color:#7B42BC}
+.tab-count{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:rgba(123,66,188,.3);font-size:.8em}
+.task-card{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;background:rgba(255,255,255,.03)}
+.task-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.task-card-title{font-weight:700}
+.task-card-num{color:#7B42BC;font-weight:800}
+.task-card-hint{opacity:.5;font-size:.85em}
+.task-card-body{margin-top:10px}
+.task-card-link{margin-top:10px}
 /* yellow sub titles (lab titles on cards) */
 .card h3,.card h3 a{color:#f9b233}
+/* purple lab number labels - same as the active tab underline */
+.card .meta{color:#7B42BC}
 /* right "On this page" menu: fixed to the far right, clear of the
    toggle-buttons row; the buttons stay at the content column's left */
 .lab-toc{right:24px;top:160px;max-height:calc(100vh - 190px)}
@@ -116,68 +130,155 @@ provider "aws" {
 }</code></pre></div>
 <p>This gives you a single place to change shared configuration, and makes each consumer module self-documenting about what it needs.</p>
 <hr/>
-<h2 id="explore-the-module-interactively"><span class="heading-num">05</span>Explore the module interactively</h2>
+<h2 id="build-your-own-module-from-scratch"><span class="heading-num">05</span>Build your own module from scratch</h2>
+<p>Everything so far consumed someone else's module. The rest of this section builds one: a small <code>label</code> module that standardizes naming and tags, then uses it from a root configuration. No cloud account needed - it uses no resources, only locals and outputs.</p>
+<h3>a. When to extract a module</h3>
+<p>Extract when at least one holds:</p>
+<ul><li>the same block is pasted in 2+ places,</li><li>the block has invariants callers must not break (encryption, tags, naming),</li><li>the block is a concept ("a queue with its dead-letter policy").</li></ul>
+<p>Do not wrap a single resource "just because" - every module is indirection you will have to debug later.</p>
+<h3>b. Scaffold the module</h3>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">mkdir -p ~/terraform-workshop/30-modules/modules/label
+cd ~/terraform-workshop/30-modules</code></pre></div>
+<p>A module is just a folder of <code>.tf</code> files. Four files is the conventional shape: <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code>, <code>outputs.tf</code>.</p>
+<p><code>modules/label/versions.tf</code> - what the module needs, not what the caller needs:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">terraform {
+  required_version = "&gt;= 1.5.0"
+}</code></pre></div>
+<p><code>modules/label/variables.tf</code> - the module's public API. Everything callers can set lives here, with a type, a description and <code>validation</code> where a wrong value would be expensive:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">variable "name" {
+  description = "Base name of the resource"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,20}$", var.name))
+    error_message = "name must be lowercase letters, digits or dashes (2-21 chars)."
+  }
+}
+
+variable "environment" {
+  description = "Deployment environment"
+  type        = string
+  default     = "dev"
+
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "environment must be dev, staging or prod."
+  }
+}
+
+variable "extra_tags" {
+  description = "Additional tags merged into the default set"
+  type        = map(string)
+  default     = {}
+}</code></pre></div>
+<p><code>modules/label/main.tf</code> - the implementation. Callers never see this part:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">locals {
+  prefix = "${var.environment}-${var.name}"
+  tags = merge(
+    {
+      managed-by  = "terraform"
+      environment = var.environment
+    },
+    var.extra_tags,
+  )
+}</code></pre></div>
+<p><code>modules/label/outputs.tf</code> - the only values the caller can reach:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">output "prefix" {
+  description = "Namespaced name for every resource in this stack"
+  value       = local.prefix
+}
+
+output "tags" {
+  description = "Standard tag set for every resource"
+  value       = local.tags
+}</code></pre></div>
+<h3>c. Call it from the root module</h3>
+<p><code>main.tf</code> in the project root:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">module "app" {
+  source = "./modules/label"
+
+  name        = "orders"
+  environment = "dev"
+  extra_tags  = { team = "payments" }
+}
+
+output "app_prefix" {
+  value = module.app.prefix
+}
+
+output "app_tags" {
+  value = module.app.tags
+}</code></pre></div>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">terraform init
+terraform validate
+terraform plan
+terraform apply -auto-approve
+terraform output</code></pre></div>
+<p><code>terraform init</code> records local modules in <code>.terraform/modules/modules.json</code>. Changes to a <strong>local</strong> module are picked up on the next command; remote sources (git, registry) only refresh with <code>terraform init -upgrade</code>.</p>
+<h3>d. Prove the contract</h3>
+<p>A module's validation is only real if you test it. Break it on purpose:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">sed -i 's/environment = "dev"/environment = "production"/' main.tf
+terraform plan
+# Error: Invalid value for variable
+#   environment must be dev, staging or prod.
+sed -i 's/environment = "production"/environment = "dev"/' main.tf</code></pre></div>
+<p>The caller gets a clear message instead of a half-applied mess.</p>
+<h3>e. Optional inputs and object types</h3>
+<p>Long input lists get unwieldy - group them into an object with <code>optional()</code> defaults:</p>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">variable "settings" {
+  description = "Fine tuning - every field has a default"
+  type = object({
+    replicas = optional(number, 1)
+    logs     = optional(bool, true)
+  })
+  default = {}
+}</code></pre></div>
+<p><code>optional(type, default)</code> lets callers set only what they care about: <code>settings = { replicas = 3 }</code> keeps <code>logs = true</code>. Mark secrets with <code>sensitive = true</code> - Terraform then hides the value from plan/apply output.</p>
+<h3>f. Modules behave like resources</h3>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">module "queue" {
+  for_each = toset(["orders", "events"])
+
+  source = "./modules/label"
+  name   = each.key
+}</code></pre></div>
+<ul><li><code>count</code> and <code>for_each</code> work on modules exactly as on resources.</li><li><code>source</code> must be a <strong>literal string</strong> - you cannot interpolate a variable into it. Per-instance differences go through variables.</li></ul>
+<h3>g. Providers and modules</h3>
+<ul><li>A child module <strong>inherits</strong> the caller's provider configuration - never put a <code>provider</code> block inside a module.</li><li>Declare what you need in <code>required_providers</code> (versions.tf), not where it comes from.</li><li>Pass aliased providers explicitly when the module needs a specific one:</li></ul>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl">module "west" {
+  source    = "./modules/label"
+  providers = { aws = aws.west }
+}</code></pre></div>
+<h3>h. Share it</h3>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl"># same repository - a relative path
+source = "./modules/label"
+
+# git - // separates the repo from the module folder, ref pins a tag
+source = "git::https://github.com/you/infra-modules.git//label?ref=v1.2.0"
+
+# public registry - provider and name come from the repo name
+source  = "terraform-aws-modules/vpc/aws"
+version = "~&gt; 5.0"</code></pre></div>
+<p>Never point production at a branch - pin a tag or commit. Bump the version deliberately and read the module's CHANGELOG.</p>
+<h3>i. Module checklist</h3>
+<ul><li>inputs: type, description, sensible defaults, validation for the risky ones</li><li>outputs: everything the caller needs, nothing more</li><li>no <code>provider</code> blocks, no backend configuration</li><li><code>versions.tf</code> with <code>required_version</code> + <code>required_providers</code></li><li>a README with a usage example</li><li><code>terraform fmt -check</code> and <code>terraform validate</code> in CI</li><li>one module = one concept; compose small modules instead of one mega-module</li><li>refactoring into a module? Move state with <code>moved</code> blocks instead of destroy/recreate</li></ul>
+<h3>j. Cleanup</h3>
+<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">cd ~/terraform-workshop/30-modules
+terraform destroy -auto-approve   # no resources - removes outputs from state
+cd ~ &amp;&amp; rm -rf ~/terraform-workshop/30-modules</code></pre></div>
+<hr/>
+<h2 id="explore-the-module-interactively"><span class="heading-num">06</span>Explore the module interactively</h2>
 <div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">echo 'module' | terraform console   # not a command - use the CLI below
 terraform init
 terraform plan
 terraform output
 terraform graph | dot -Tsvg &gt; graph.svg   # see the module graph</code></pre></div>
 <hr/>
-<h2 id="cleanup"><span class="heading-num">06</span>Cleanup</h2>
+<h2 id="cleanup"><span class="heading-num">07</span>Cleanup</h2>
 <div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-sh">terraform destroy -auto-approve</code></pre></div>
 <div class="admonition note"><div class="admonition-title">Note</div><div class="admonition-body">The sample targets AWS - it requires credentials and a free-tier eligible region. Everything except the actual <code>apply</code> works offline.</div></div>
-<div class="panel" id="tasks" style="margin-top:32px"><h2>Practice tasks</h2><div class="tasks-toolbar"><p class="tasks-progress"><span class="tasks-count">0/2 tasks completed</span></p><button type="button" class="reset-btn">Reset progress</button></div><ul class="tasks-list" style="list-style:none;padding:0"><li class="task-item" data-task-id="30-1"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Guided Lab: Modules&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">1.</span>Guided Lab: Modules</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label">Before you start</div><ul><li>Work through the lesson material - every step comes from the TerraformLabs lab.<ul><li>Lab files: <a href="https://github.com/nirgeier/TerraformLabs/blob/main/Samples/AWS-samples/terraform-module">https://github.com/nirgeier/TerraformLabs/blob/main/Samples/AWS-samples/terraform-module</a></li><li>Use an isolated lab environment (minikube or a sandbox account) before touching real systems.</li></ul></li></ul></div><div class="task-field"><div class="task-label">Scope</div><ul><li>Why modules?<ul><li>Calling a module</li><li>Module sources</li><li>The globals pattern</li><li>Explore the module interactively</li><li>Cleanup</li></ul></li></ul></div><div class="task-field"><div class="task-label">Exercises</div><ol><li>Work through "Why modules?" from the lesson and run it in your lab environment.</li><li>Work through "Calling a module" from the lesson and run it in your lab environment.</li><li>Work through "Module sources" from the lesson and run it in your lab environment.</li><li>Work through "The globals pattern" from the lesson and run it in your lab environment.</li><li>Work through "Explore the module interactively" from the lesson and run it in your lab environment.</li><li>Work through "Cleanup" from the lesson and run it in your lab environment.</li><li>Change one parameter in each step and predict the outcome before running it.</li><li>Clean up: run <code>terraform destroy</code> and remove every generated file and workspace you created.</li></ol></div><div class="task-field"><div class="task-label">Goal</div><p>Finish with every documented step of the lab working in your environment.</p></div></div></div></li><li class="task-item" data-task-id="30-2"><div class="task-row-wrap"><span class="task-check-wrap"><input type="checkbox" class="task-check" aria-label="Mark &quot;Challenge: AWS: EC2, Volumes &amp; Modules&quot; as done"/></span><button type="button" class="task-toggle" aria-expanded="false"><span class="task-title"><span class="task-num">2.</span>Challenge: AWS: EC2, Volumes &amp; Modules</span><span class="task-chevron" aria-hidden="true">&#8964;</span></button></div><div class="task-body" hidden><div class="task-body-inner"><div class="task-field"><div class="task-label"></div></div><div class="task-field"><div class="task-label">Create volume for the EC2 instance</div></div><div class="task-field"><div class="task-label">resource &quot;aws_ebs_volume&quot; &quot;ebs_volume&quot; {</div><p># Set the desired availability zone availability_zone = module.globals.availability_zone</p>
-<p># Set the desired disk size size = 500</p>
-<p># Set the volume name tags = { Name = "Instance-Vol" } }</p>
-<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-text">
-**10. Attach the volume for the EC2**
-
-- Once that we have our volume, lets mount it under our instance
-
-```hcl
-# Terraform/modules/ec2_instance/volume_attachment.tf
-</code></pre></div></div><div class="task-field"><div class="task-label"></div></div><div class="task-field"><div class="task-label">Attach the volume for the EC2 instance</div></div><div class="task-field"><div class="task-label">resource &quot;aws_volume_attachment&quot; &quot;ebs_att&quot; {</div><p># The path for the volume (mount) device_name = "/dev/sdh"</p>
-<p># The attached volume id volume_id = aws_ebs_volume.ebs_volume.id</p>
-<p># The attached instance instance_id = aws_instance.instance.id }</p>
-<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-text">
-- At this point we have an EC@ instance, lets verify that its running and we can connect to it.
-- Once the EC2 is working we wish to add a startup script fo the machine
-- Terraform support this option by adding entry to our instance so lets do it.
-
-**11. Create a startup script**
-
-- Lets create a dummy script for initializing the machine
-- Create the script:
-
-```sh
-# Terraform/modules/ec2_instance/startup.sh
-
-#!/bin/bash
-echo $(date) &gt; timestamp.txt</code></pre></div>
-<p><strong>12. Create the template file</strong></p>
-<ul><li>Next step is to inform Terraform that we wish to use a template file for our startup script</li><li>To do so we will create the following resource:</li></ul>
-<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl"># Terraform/modules/ec2_instance/user_data.sh
-
-**### Declare the template file you wish to use**
-**data "template_file" "startup_script" {**
-  template = file("${path.module}/startup.sh")
-}</code></pre></div>
-<p><strong>13. Add the <code>user_data</code> entry</strong></p>
-<ul><li>Now lets add the script entry to our instance</li><li>Add the following line to our <code>instance.tf</code></li></ul>
-<div class="code-wrap"><button type="button" class="copy-btn copy-btn-right" aria-label="Copy code to clipboard">Copy</button><pre class="code-block"><code class="hljs language-hcl"># Terraform/modules/ec2_instance/instance.tf
-
-# Add this inside the ec2 resource block
-resource "aws_instance" "instance" {
-    ...
-
-    # Attach the startup script
-    user_data = data.template_file.startup_script.rendered
-
-    }
-</code></pre></div></div></div></div></li></ul></div>
 <div class="pager"><a href="29-Workspaces.html"><span class="dir">Previous</span>Workspaces</a><a style="text-align:right" href="31-Remote-State-S3-Backends.html"><span class="dir">Next</span>Remote State &amp; S3 Backends</a></div>
 </div></div></div>
-<aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#why-modules"><span class="toc-num">01</span>Why modules?</a></li><li><a href="#calling-a-module"><span class="toc-num">02</span>Calling a module</a></li><li><a href="#module-sources"><span class="toc-num">03</span>Module sources</a></li><li><a href="#the-globals-pattern"><span class="toc-num">04</span>The globals pattern</a></li><li><a href="#explore-the-module-interactively"><span class="toc-num">05</span>Explore the module interactively</a></li><li><a href="#cleanup"><span class="toc-num">06</span>Cleanup</a></li></ol></aside>
+<aside class="lab-toc" aria-label="On this page"><div class="lab-toc-title">On this page</div><a class="lab-toc-back" href="../index.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2L2 7h2v6h3.5v-4h1v4H12V7h2L8 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Back to course</a><ol><li><a href="#why-modules"><span class="toc-num">01</span>Why modules?</a></li><li><a href="#calling-a-module"><span class="toc-num">02</span>Calling a module</a></li><li><a href="#module-sources"><span class="toc-num">03</span>Module sources</a></li><li><a href="#the-globals-pattern"><span class="toc-num">04</span>The globals pattern</a></li><li><a href="#build-your-own-module-from-scratch"><span class="toc-num">05</span>Build your own module from scratch</a></li><li><a href="#explore-the-module-interactively"><span class="toc-num">06</span>Explore the module interactively</a></li><li><a href="#cleanup"><span class="toc-num">07</span>Cleanup</a></li></ol></aside>
 </div></div></div>
 </main>
 <footer class="footer"><div class="wrap">
@@ -256,6 +357,16 @@ document.addEventListener('click',function(e){
   });
   count();
 })();
+// labs / tasks tabs (index page)
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.tab-btn');if(!b)return;
+  var name=b.getAttribute('data-tab');
+  document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.toggle('is-active',x===b);});
+  ['labs','tasks'].forEach(function(n){
+    var p=document.getElementById('tab-'+n);
+    if(p){if(n===name)p.removeAttribute('hidden');else p.setAttribute('hidden','');}
+  });
+});
 </script>
 </body>
 </html>
