@@ -1,3 +1,4 @@
+# Pass id and name to templatefile and write the rendered shell text to output.txt.
 locals {
   my_obj = {
     id   = "1234",

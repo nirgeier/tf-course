@@ -1,6 +1,6 @@
 ## Terraform docs - functions
 
-Docs: [https://developer.hashicorp.com/terraform/language/functions](https://developer.hashicorp.com/terraform/language/functions)
+- Docs: [https://developer.hashicorp.com/terraform/language/functions](https://developer.hashicorp.com/terraform/language/functions)
 
 #### Notes
 
@@ -112,7 +112,11 @@ Docs: [https://developer.hashicorp.com/terraform/language/functions](https://dev
 
 ## 07. Hands-On
 
-1. In `terraform console`, evaluate one expression from each section.
-2. Build a subnet list for three AZs from `10.0.0.0/16` with `cidrsubnet` + `for`.
-3. Use `zipmap` to turn a list of names and a list of ports into a map, then feed it to a `for_each`.
-4. Read a JSON file with `file` + `jsondecode` and pull one value out.
+- 1.
+- In `terraform console`, evaluate one expression from each section.
+- 2.
+- Build a subnet list for three AZs from `10.0.0.0/16` with `cidrsubnet` + `for`.
+- 3.
+- Use `zipmap` to turn a list of names and a list of ports into a map, then feed it to a `for_each`.
+- 4.
+- Read a JSON file with `file` + `jsondecode` and pull one value out.

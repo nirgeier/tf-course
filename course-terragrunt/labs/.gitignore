@@ -1,0 +1,23 @@
+# Per-unit local backends. Keep these files until after `destroy`; the engine
+# needs them to know which objects it owns. State may contain sensitive values.
+.state/
+# Project-specific cluster credentials. Use the lab kubeconfig rather than
+# changing your default kubectl context; never commit the generated config.
+.kube/
+# Terragrunt downloads/copies modules into the cache and expands explicit stacks
+# into generated directories. Make edits in the authored catalog and modules,
+# not in these outputs. Clean the stack only after destroying its resources.
+.terragrunt-cache/
+.terragrunt-stack/
+# Engine downloads, backend metadata and lock files produced by this lab.
+# Ignoring the lock file here keeps generated lab copies out of Git; reviewed
+# application configurations commonly commit their dependency lock files.
+.terraform/
+.terraform.lock.hcl
+# Local state, backups, saved plans and diagnostic renders can reveal inputs or
+# credentials. These patterns keep them out of ordinary Git adds; they do not
+# protect files that were already tracked or shared outside the repository.
+*.tfstate*
+*.tfplan
+terragrunt.rendered.*
+tfplan

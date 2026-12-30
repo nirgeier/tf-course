@@ -1,4 +1,6 @@
 # Lesson 30 - Vault + Terraform: static secrets without leaking them to state.
+# Check the exported path and KV version metadata, not the secret value; never
+# use the dev token or an actual application key in a shared environment.
 #
 # Prerequisites:
 #   1. A Vault dev server (in-memory, unsealed, root token "root"):

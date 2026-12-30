@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform fmt`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/fmt](https://developer.hashicorp.com/terraform/cli/commands/fmt)
 
 #### Notes
 

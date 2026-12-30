@@ -1,0 +1,7 @@
+# Local Compose overrides can contain values or tokens that should not be shared.
+.env
+
+# Runtime artifacts can expose lab data; keep snapshots and state out of Git.
+*.log
+*.snap
+*.tfstate*

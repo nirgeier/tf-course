@@ -1,6 +1,6 @@
-This lab covers **state backends**: moving `terraform.tfstate` out of your
-laptop and into a shared, locked, encrypted remote store (S3 + DynamoDB),
-and reading another stack's state with `terraform_remote_state`.
+- This lab covers **state backends**: moving `terraform.tfstate` out of your laptop and into a shared,
+  locked, encrypted remote store (S3 + DynamoDB), and reading another stack's state with
+  `terraform_remote_state`.
 
 ---
 
@@ -12,16 +12,15 @@ and reading another stack's state with `terraform_remote_state`.
 - Remote backends add **state locking** so two runs can't corrupt state, and
   **encryption** so secrets in state are protected at rest.
 
-Backends supported by Terraform include **S3 + DynamoDB** (AWS), **Azure
-Storage**, **GCS** (GCP), **Terraform Cloud** and **Consul**.
+- Backends supported by Terraform include **S3 + DynamoDB** (AWS), **Azure Storage**,
+  **GCS** (GCP), **Terraform Cloud** and **Consul**.
 
 ---
 
 ## 02. Bootstrap the state bucket first
 
-State cannot store its own backend - so the S3 bucket and lock table are
-created first, in a tiny bootstrap configuration
-(`labs/s3-backend/`):
+- State cannot store its own backend - so the S3 bucket and lock table are created first, in
+  a tiny bootstrap configuration (`labs/s3-backend/`):
 
 ```hcl
 ### Step 01 - Create the bucket
@@ -54,8 +53,7 @@ resource "aws_s3_bucket" "terraform-state" {
 
 ## 03. Switch the configuration to the S3 backend
 
-With the bucket in place, declare it as the backend
-(`labs/remote-state/backend.tf`):
+- With the bucket in place, declare it as the backend (`labs/remote-state/backend.tf`):
 
 ```hcl
 terraform {
@@ -73,7 +71,7 @@ terraform {
 - `dynamodb_table` - the lock table; Terraform grabs a lock while planning
   or applying and releases it afterwards.
 
-Migrate an existing local state to the new backend:
+- Migrate an existing local state to the new backend:
 
 ```sh
 terraform init            # detects backend change
@@ -85,9 +83,8 @@ terraform state list      # same resources, new home
 
 ## 04. Consume another stack's state
 
-Stacks communicate through outputs, not through copy-paste. The sample
-(`labs/remote-state/aws-remote-state-example.tf`) reads the bootstrap stack's
-state:
+- Stacks communicate through outputs, not through copy-paste.
+- The sample (`labs/remote-state/aws-remote-state-example.tf`) reads the bootstrap stack's state:
 
 ```hcl
 data "terraform_remote_state" "backend" {
@@ -104,8 +101,7 @@ output "remote_bucket_arn" {
 }
 ```
 
-This is the standard way to wire a VPC stack into an app stack without
-duplicating values.
+- This is the standard way to wire a VPC stack into an app stack without duplicating values.
 
 ---
 

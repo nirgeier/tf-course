@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform force-unlock`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/force-unlock](https://developer.hashicorp.com/terraform/cli/commands/force-unlock)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/force-unlock](https://developer.hashicorp.com/terraform/cli/commands/force-unlock)
 
 #### Notes
 

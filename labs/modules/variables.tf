@@ -1,3 +1,4 @@
+# Defaults passed to the external EC2 module; review the region, AMI, instance type, and tag together.
 variable "region" {
   default = "us-east-1"
 }

@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform output`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/output](https://developer.hashicorp.com/terraform/cli/commands/output)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/output](https://developer.hashicorp.com/terraform/cli/commands/output)
 
 #### Notes
 

@@ -3,7 +3,7 @@
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
   - Lab files: <https://developer.hashicorp.com/vault/docs>
-  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
+  - Use an isolated lab environment (kind or a sandbox account) before touching real systems.
 
 ## Scope
   - Install Vault and start a dev server

@@ -1,3 +1,6 @@
+# These outputs illustrate a shared module interface; xxx and the AMI/key
+# settings are placeholders or region-specific examples, not lab credentials.
+# A sensitive output is still stored in state.
 # AWS instance configuration
 output "region" {
   value = "us-east-1"

@@ -1,4 +1,5 @@
-The same resource block, many instances. `count` and `for_each` are Terraform's two ways to repeat a resource - and they behave very differently when something is removed from the middle.
+- The same resource block, many instances. `count` and `for_each` are Terraform's two ways to repeat
+  a resource - and they behave very differently when something is removed from the middle.
 
 ```bash
 mkdir -p ~/terraform-aws-labs/05-count-for-each
@@ -48,14 +49,16 @@ terraform state list
 aws s3 ls
 ```
 
-Notice the state addresses: `aws_s3_bucket.by_count[0]`, `aws_s3_bucket.by_foreach["alpha"]`, ...
+- Notice the state addresses: `aws_s3_bucket.by_count[0]`, `aws_s3_bucket.by_foreach["alpha"]`, ...
 
 ## 03. Exercise - the middle-removal problem
 
-Change `count = 2` to `count = 1` and run `terraform plan`.
+- Change `count = 2` to `count = 1` and run `terraform plan`.
 
-Terraform destroys the bucket at index `[1]` and keeps `[0]` - with `count`, removing an item from the *middle* of a list shifts every index, and Terraform can only match instances by position, so it may destroy and recreate resources that did not really change.
+- Terraform destroys the bucket at index `[1]` and keeps `[0]` - with `count`, removing an item
+  from the *middle* of a list shifts every index, and Terraform can only match instances by
+  position, so it may destroy and recreate resources that did not really change.
 
-With `for_each` keyed by name, removing `"beta"` only touches `"beta"`.
+- With `for_each` keyed by name, removing `"beta"` only touches `"beta"`.
 
-Set `count` back to `2` and apply before moving on.
+- Set `count` back to `2` and apply before moving on.

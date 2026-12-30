@@ -229,37 +229,37 @@
  },
  {
   "id": 39,
-  "lesson": 39,
+  "lesson": 40,
   "title": "Guided Lab: CI/CD: GitHub Actions Workflows",
   "details": "tasks/task-39.md"
  },
  {
   "id": 40,
-  "lesson": 40,
+  "lesson": 41,
   "title": "Guided Lab: Best Practices & Common Mistakes",
   "details": "tasks/task-40.md"
  },
  {
   "id": 41,
-  "lesson": 41,
+  "lesson": 42,
   "title": "Guided Lab: Capstone: AWS App with Terraform",
   "details": "tasks/task-41.md"
  },
  {
   "id": 42,
-  "lesson": 42,
+  "lesson": 43,
   "title": "Guided Lab: Packer: Building Machine Images",
   "details": "tasks/task-42.md"
  },
  {
   "id": 43,
-  "lesson": 43,
+  "lesson": 44,
   "title": "Guided Lab: Terraformer: Reverse Terraform",
   "details": "tasks/task-43.md"
  },
  {
   "id": 44,
-  "lesson": 44,
+  "lesson": 46,
   "title": "Guided Lab: Vault + Terraform: Secrets Management",
   "details": "tasks/task-44.md"
  },
@@ -274,5 +274,35 @@
   "lesson": 30,
   "title": "Challenge: AWS: EC2, Volumes & Modules",
   "details": "tasks/task-46.md"
+ },
+ {
+  "id": 47,
+  "lesson": 48,
+  "title": "Guided Lab: Terragrunt",
+  "details": "tasks/task-47.md"
+ },
+ {
+  "id": 48,
+  "lesson": 45,
+  "title": "Guided Lab: Terraformer: Examples & Migration Patterns",
+  "details": "tasks/task-48.md"
+ },
+ {
+  "id": 49,
+  "lesson": 47,
+  "title": "Guided Lab: Vault in Depth - Policies, AppRole & Dynamic Secrets",
+  "details": "tasks/task-49.md"
+ },
+ {
+  "id": 50,
+  "lesson": 49,
+  "title": "Guided Lab: Consul - Services, Discovery & KV",
+  "details": "tasks/task-50.md"
+ },
+ {
+  "id": 51,
+  "lesson": 39,
+  "title": "Guided Lab: Terratest - Automated Infrastructure Tests",
+  "details": "tasks/task-51.md"
  }
 ]

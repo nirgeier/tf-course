@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform show`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/show](https://developer.hashicorp.com/terraform/cli/commands/show)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/show](https://developer.hashicorp.com/terraform/cli/commands/show)
 
 #### Notes
 

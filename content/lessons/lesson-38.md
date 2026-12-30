@@ -1,7 +1,7 @@
-"Terraform won't run it" is not the same as "Terraform works". This lab
-covers the testing ladder from the DevOps Directive course ("Testing
-Terraform Code") and the syllabus: built-in checks, the native test
-framework, linters and security scanners.
+- "Terraform won't run it" is not the same as "Terraform works".
+- This lab covers the testing ladder from the DevOps Directive course ("Testing Terraform
+  Code") and the syllabus: built-in checks, the native test framework, linters and security
+  scanners.
 
 ---
 
@@ -13,8 +13,7 @@ terraform validate                # syntax + internal consistency
 terraform plan -detailed-exitcode # 0 = no changes, 2 = changes pending
 ```
 
-`validate` catches typos, wrong argument names and unknown resources -
-run it in every commit.
+- `validate` catches typos, wrong argument names and unknown resources - run it in every commit.
 
 ---
 
@@ -44,15 +43,15 @@ resource "aws_instance" "web" {
 }
 ```
 
-`terraform validate` and `terraform plan` now fail with your own message -
-policy enforcement at the configuration layer.
+- `terraform validate` and `terraform plan` now fail with your own message - policy enforcement at the configuration
+  layer.
 
 ---
 
 ## 03. The native test framework: `terraform test`
 
-Terraform 1.6+ ships a built-in test runner. Files named
-`*.tftest.hcl` describe scenarios; `terraform test` runs them:
+- Terraform 1.6+ ships a built-in test runner.
+- Files named `*.tftest.hcl` describe scenarios; `terraform test` runs them:
 
 ```hcl
 
@@ -84,8 +83,8 @@ terraform test          # runs every *.tftest.hcl in the directory
 terraform test -verbose # step-by-step output
 ```
 
-A `command = plan` run is free - no resources are created - which makes it
-perfect for CI on every pull request.
+- A `command = plan` run is free - no resources are created - which makes it perfect for CI on every
+  pull request.
 
 ---
 
@@ -100,8 +99,8 @@ checkov -d .
 tfsec .
 ```
 
-Typical findings they catch for you: public S3 buckets, `0.0.0.0/0` ingress
-on management ports, unencrypted state buckets, missing tags.
+- Typical findings they catch for you: public S3 buckets, `0.0.0.0/0` ingress on management ports,
+  unencrypted state buckets, missing tags.
 
 ---
 

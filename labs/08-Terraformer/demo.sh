@@ -1,4 +1,7 @@
 #!/bin/bash
+# Historical macOS/Intel install and import transcript; do not run it verbatim.
+# Check the binary for your platform and the target kubeconfig first. Review the
+# generated namespace configuration and state without applying them.
 
 # Set the desired providers
 export PROVIDER={all,google,aws,kubernetes}

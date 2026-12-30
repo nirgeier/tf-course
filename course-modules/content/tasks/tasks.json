@@ -1,0 +1,5 @@
+[
+  {"id": 1, "lesson": 5, "title": "Detect a broken Service target", "details": "tasks/task-01.md"},
+  {"id": 2, "lesson": 6, "title": "Prove the nginx deployment works", "details": "tasks/task-02.md"},
+  {"id": 3, "lesson": 8, "title": "Verify a Registry version pin", "details": "tasks/task-03.md"}
+]

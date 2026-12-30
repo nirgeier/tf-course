@@ -1,3 +1,4 @@
+# Merge project overrides into the EBS volume tags, then lowercase each tag value.
 
 resource "aws_ebs_volume" "example" {
   availability_zone = "eu-west-1a"

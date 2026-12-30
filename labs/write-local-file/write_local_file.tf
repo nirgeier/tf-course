@@ -1,3 +1,4 @@
+# Write a greeting to a local path; the variable default is an intentional expression exercise.
 # Set the local file name
 variable "file_name" {
   type = string

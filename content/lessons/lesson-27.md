@@ -1,6 +1,6 @@
 ## Terraform docs - conditional expressions, try/can & type conversions
 
-Docs: [https://developer.hashicorp.com/terraform/language/expressions/conditional](https://developer.hashicorp.com/terraform/language/expressions/conditional) and [https://developer.hashicorp.com/terraform/language/functions/try](https://developer.hashicorp.com/terraform/language/functions/try)
+- Docs: [https://developer.hashicorp.com/terraform/language/expressions/conditional](https://developer.hashicorp.com/terraform/language/expressions/conditional) and [https://developer.hashicorp.com/terraform/language/functions/try](https://developer.hashicorp.com/terraform/language/functions/try)
 
 #### Notes
 
@@ -107,7 +107,13 @@ locals {
 
 ## 07. Hands-On
 
-1. Evaluate every expression in sections 01-04 in `terraform console`.
-2. Write a `locals` block with a `try` fallback chain for an instance type and test it with and without the override variable.
-3. Compute subnets with `cidrsubnet` + `range` when none are provided (section 05).
-4. Break one expression on purpose (missing file, wrong type) and watch the error message - then repair it with `try`/`can`.
+- 1.
+- Evaluate every expression in sections 01-04 in `terraform console`.
+- 2.
+- Write a `locals` block with a `try` fallback chain for an instance type and test it with and
+  without the override variable.
+- 3.
+- Compute subnets with `cidrsubnet` + `range` when none are provided (section 05).
+- 4.
+- Break one expression on purpose (missing file, wrong type) and watch the error message -
+  then repair it with `try`/`can`.

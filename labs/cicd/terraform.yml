@@ -1,5 +1,7 @@
 # Reference pipeline for the CI/CD lab (lesson 25).
-# Drop into .github/workflows/ of a repo that holds Terraform code.
+# This copy is inactive; review before adapting it to .github/workflows/.
+# Token permissions alone do not configure AWS. The plan is posted to the PR,
+# and a push to main applies without approval.
 
 name: Terraform
 

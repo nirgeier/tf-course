@@ -1,3 +1,5 @@
+# Supply the local chart (including Chart.yaml) relative to the chosen root.
+# The namespace reference orders the release after the namespace without depends_on.
 resource "helm_release" "local_helm" {
   # The name of the chart
   name = "codewizard-helm"

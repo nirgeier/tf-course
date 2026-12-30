@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "title": "Image Building and Tool Setup",
+    "summary": "Understand immutable infrastructure, install the tools and check local prerequisites.",
+    "file": "lessons/lesson-01.md"
+  },
+  {
+    "id": 2,
+    "title": "Your First Packer Image",
+    "summary": "Write an nginx app, build and test it with Docker, then bake the same app with Packer.",
+    "file": "lessons/lesson-02.md"
+  },
+  {
+    "id": 3,
+    "title": "HCL Templates, Variables and Build Selection",
+    "summary": "Trace source and build blocks, variable files, locals and command-line overrides.",
+    "file": "lessons/lesson-03.md"
+  },
+  {
+    "id": 4,
+    "title": "Provisioners and Communicators",
+    "summary": "Bake content and run build-time checks; distinguish Docker, SSH and WinRM workflows.",
+    "file": "lessons/lesson-04.md"
+  },
+  {
+    "id": 5,
+    "title": "Post-Processors, Manifests and Artifact Identity",
+    "summary": "Tag a build, inspect a manifest and choose the right artifact identifier for deployment.",
+    "file": "lessons/lesson-05.md"
+  },
+  {
+    "id": 6,
+    "title": "Image Testing and Troubleshooting",
+    "summary": "Smoke-test a fresh container and diagnose failures by build stage.",
+    "file": "lessons/lesson-06.md"
+  },
+  {
+    "id": 7,
+    "title": "CI, Security and Image Promotion",
+    "summary": "Design a tested release pipeline with versioned artifacts, provenance and approvals.",
+    "file": "lessons/lesson-07.md"
+  },
+  {
+    "id": 8,
+    "title": "Consume Baked Images with Terraform",
+    "summary": "Pass immutable image identifiers to Terraform and review replacement and rollback.",
+    "file": "lessons/lesson-08.md"
+  },
+  {
+    "id": 9,
+    "title": "Capstone: Build, Deploy and Roll Back a Web Image",
+    "summary": "Build two releases, deploy them locally with Terraform, verify HTTP, roll back and clean up.",
+    "file": "../labs/capstone/README.md"
+  }
+]

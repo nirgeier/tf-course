@@ -1,6 +1,6 @@
 ### Terraform CLI docs - `terraform init`
 
-Docs: [https://www.terraform.io/docs/cli/commands/init.html](https://www.terraform.io/docs/cli/commands/init.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/init.html](https://www.terraform.io/docs/cli/commands/init.html)
 
 #### Notes
 
@@ -38,7 +38,8 @@ Docs: [https://www.terraform.io/docs/cli/commands/init.html](https://www.terrafo
 ### 02. `terraform init -backend`
 
 - Each Terraform configuration can specify a **backend**, which defines where and how operations are performed, where state snapshots are stored, etc.
-- Backend configuration is only used by Terraform CLI. (Not by terraform cloud)
+- Backend configuration is only used by Terraform CLI.
+- (Not by terraform cloud)
 
 #### 02.01. What Backends Do?
 
@@ -48,7 +49,10 @@ Docs: [https://www.terraform.io/docs/cli/commands/init.html](https://www.terrafo
     - Terraform uses persistent state data to keep track of the resources it manages.
   - **Where operations are performed.**
 
-    - "Operations" refers to performing API requests against infrastructure services in order to create, read, update, or destroy resources. Not every terraform subcommand performs API operations; many of them only operate on state data.
+    - "Operations" refers to performing API requests against infrastructure services in
+  order to create, read, update, or destroy resources.
+- Not every terraform subcommand performs API operations; many of them only operate on state
+  data.
 
     - Only two backends actually perform operations: **local** and **remote**.
     - The **local backend** performs API operations **directly from the machine** where the terraform command is run.
@@ -94,7 +98,10 @@ Docs: [https://www.terraform.io/docs/cli/commands/init.html](https://www.terrafo
 - Terraform searches the configuration for both direct and indirect references to providers and **attempts to install the plugins** for those providers.
 
 - You can modify terraform **init's plugin** behavior with the following options:
-- `- upgrade` = Upgrade all previously-selected plugins **to the newest version** that complies with the configuration's version constraints. This will cause Terraform to ignore any selections recorded in the dependency lock file, and to take the newest available version matching the configured version constraints.
+- `- upgrade` = Upgrade all previously-selected plugins **to the newest version** that complies
+  with the configuration's version constraints.
+- This will cause Terraform to ignore any selections recorded in the dependency lock file,
+  and to take the newest available version matching the configured version constraints.
 - `-get-plugins=false` = **Skip** plugin installation.
 
 - For offline Terraform you can also use:

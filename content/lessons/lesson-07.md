@@ -1,6 +1,6 @@
 ### Terraform CLI Docs - `terraform plan`
 
-Docs: [https://www.terraform.io/docs/cli/commands/plan.html](https://www.terraform.io/docs/cli/commands/plan.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/plan.html](https://www.terraform.io/docs/cli/commands/plan.html)
 
 #### Notes
 
@@ -42,9 +42,9 @@ kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
 ```sh
 # Add the kubernetes provider
 provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under minikube.
-  config_context_cluster = "minikube"
+  # Set the kind context
+  # Tell Terraform that we are running our cluster under kind.
+  config_context_cluster = "kind-tf-course"
 
   # Set the path to the kubeconfig
   config_path = "~/.kube/config"

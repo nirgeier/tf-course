@@ -1,6 +1,6 @@
 ## Terraform docs - data sources
 
-Docs: [https://developer.hashicorp.com/terraform/language/data-sources](https://developer.hashicorp.com/terraform/language/data-sources)
+- Docs: [https://developer.hashicorp.com/terraform/language/data-sources](https://developer.hashicorp.com/terraform/language/data-sources)
 
 #### Notes
 
@@ -143,8 +143,16 @@ resource "aws_instance" "web" {
 
 ## 08. Hands-On
 
-1. In your sandbox, look up an existing resource with a data source (an AMI, an existing VPC, or a Kubernetes namespace).
-2. Reference it from a `resource` block and apply - confirm the plan shows "read", not "create", for the data block.
-3. Re-run the plan after the external value changes and observe the stale-read behaviour; re-plan to see it update.
-4. Read another stack's outputs with `terraform_remote_state` and wire one value through.
-5. Fetch a URL with `data.http` and use the value in a `templatefile`.
+- 1.
+- In your sandbox, look up an existing resource with a data source (an AMI, an existing VPC,
+  or a Kubernetes namespace).
+- 2.
+- Reference it from a `resource` block and apply - confirm the plan shows "read", not "create",
+  for the data block.
+- 3.
+- Re-run the plan after the external value changes and observe the stale-read behaviour;
+  re-plan to see it update.
+- 4.
+- Read another stack's outputs with `terraform_remote_state` and wire one value through.
+- 5.
+- Fetch a URL with `data.http` and use the value in a `templatefile`.

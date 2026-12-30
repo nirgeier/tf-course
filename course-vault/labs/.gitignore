@@ -1,0 +1,7 @@
+# Tokens and credentials may be stored in local shell environment files.
+.env
+
+# Logs, Vault snapshots, and Terraform state may contain secret values.
+*.log
+*.snap
+*.tfstate*

@@ -1,3 +1,4 @@
+# EC2 excerpt: pass request_id and name to a template to produce instance user data.
 resource "aws_instance" "demo_vm" {
   ami           = var.ami
   instance_type = var.type

@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Render the Kubernetes dependency graph with Graphviz; this wrapper also runs an auto-approved destroy.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 
@@ -7,7 +9,7 @@ source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 cat << EOF > k8s.tf
 provider "kubernetes" {
   #  config_path    = "~/.kube/config"
-  #  config_context = "minikube"
+  #  config_context = "kind-tf-course"
 }
 
 resource "kubernetes_namespace" "codewizard" {

@@ -1,3 +1,5 @@
+# This looks up existing backend storage and demonstrates an HTTPS-only blob
+# SAS. Its broad permissions and two-year lifetime are not safe defaults.
 provider "azurerm" {
   features {}
 }

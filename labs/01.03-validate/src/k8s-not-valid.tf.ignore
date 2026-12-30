@@ -1,3 +1,4 @@
+# Negative validation fixture: valid HCL syntax with an intentionally unresolved provider.
 ###
 ### !!! There is "kubernetes2" provider (2023)
 ### Not a valid tf file

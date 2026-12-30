@@ -1,14 +1,14 @@
-Vault is HashiCorp's secrets manager, and the `hashicorp/vault` provider lets
-Terraform drive it in both directions: managing Vault itself as code (secret
-engines, auth methods, policies) and reading or writing secrets during a
-Terraform run. This lab pairs a local Vault dev server with Terraform and
-keeps every secret out of the state file.
+- Vault is HashiCorp's secrets manager, and the `hashicorp/vault` provider lets Terraform drive it in
+  both directions: managing Vault itself as code (secret engines, auth methods, policies)
+  and reading or writing secrets during a Terraform run.
+- This lab pairs a local Vault dev server with Terraform and keeps every secret out of the
+  state file.
 
-Three Vault concepts carry the whole lab:
+- Three Vault concepts carry the whole lab:
 
-- **Auth methods** - plugins that turn a credential (username/password,
-  Kubernetes service account, Azure managed identity, OIDC token from CI)
-  into a Vault token. Every later request uses that token.
+- **Auth methods** - plugins that turn a credential (username/password, Kubernetes service
+  account, Azure managed identity, OIDC token from CI) into a Vault token.
+- Every later request uses that token.
 - **Secret engines** - plugins that store, generate or encrypt data: the
   key-value engine for static secrets, the database engine for dynamic
   database users, the Azure engine for short-lived service principal
@@ -16,9 +16,9 @@ Three Vault concepts carry the whole lab:
 - **Policies** - HCL documents that decide what a token may do, path by
   path.
 
-Terraform's own weakness is that it writes values to its state file. Vault
-plus the write-only arguments and ephemeral resources of Terraform 1.11 keep
-secret values out of state and plan files entirely.
+- Terraform's own weakness is that it writes values to its state file.
+- Vault plus the write-only arguments and ephemeral resources of Terraform 1.11 keep secret
+  values out of state and plan files entirely.
 
 | Problem                          | Vault + Terraform answer                          |
 | -------------------------------- | ------------------------------------------------- |
@@ -27,7 +27,7 @@ secret values out of state and plan files entirely.
 | manual Vault clicking            | engines, auth methods and policies as reviewed code |
 | no trail                         | Vault audit devices log every read                |
 
-The lab ships three runnable examples under `labs/vault/`:
+- The lab ships three runnable examples under `labs/vault/`:
 
 - `01-static-secrets` - KV v2 mount, a static secret written with write-only
   arguments and read back with an ephemeral resource.
@@ -43,14 +43,14 @@ brew install hashicorp/tap/vault     # or see https://developer.hashicorp.com/va
 vault version
 ```
 
-A dev server keeps everything in memory, unsealed, with a known root token -
-perfect for a lab and never for production:
+- A dev server keeps everything in memory, unsealed, with a known root token - perfect for a
+  lab and never for production:
 
 ```sh
 vault server -dev -dev-root-token-id=root
 ```
 
-Leave it running and open a second terminal:
+- Leave it running and open a second terminal:
 
 ```sh
 export VAULT_ADDR=http://127.0.0.1:8200
@@ -58,9 +58,8 @@ export VAULT_TOKEN=root
 vault status
 ```
 
-`VAULT_ADDR` tells both the CLI and the Terraform provider where the server
-is; `VAULT_TOKEN` is the credential the provider uses when the provider block
-sets no token of its own.
+- `VAULT_ADDR` tells both the CLI and the Terraform provider where the server is; `VAULT_TOKEN` is the
+  credential the provider uses when the provider block sets no token of its own.
 
 ## 02. Configure the Vault provider
 
@@ -85,15 +84,15 @@ variable "vault_address" {
 }
 ```
 
-The token comes from `VAULT_TOKEN`. You can also set it explicitly with
-`token = var.vault_token` (mark the variable `sensitive`), but the
-environment variable keeps it out of every file. Against a real cluster you
-also configure TLS settings and, on Vault Enterprise or HCP Vault, the
-namespace.
+- The token comes from `VAULT_TOKEN`.
+- You can also set it explicitly with `token = var.vault_token` (mark the variable `sensitive`), but the environment
+  variable keeps it out of every file.
+- Against a real cluster you also configure TLS settings and, on Vault Enterprise or HCP
+  Vault, the namespace.
 
 ## 03. Enable a KV v2 secret engine
 
-Every secret engine and auth method is enabled at a path, called a mount:
+- Every secret engine and auth method is enabled at a path, called a mount:
 
 ```hcl
 resource "vault_mount" "static" {
@@ -104,16 +103,13 @@ resource "vault_mount" "static" {
 }
 ```
 
-KV v2 adds secret versioning and metadata on top of the original KV v1
-engine. With the mount at `spacelift/static/kv`, the secret `api_key` lives
-at `spacelift/static/kv/data/api_key` and its metadata at
-`spacelift/static/kv/metadata/api_key`.
+- KV v2 adds secret versioning and metadata on top of the original KV v1 engine.
+- With the mount at `spacelift/static/kv`, the secret `api_key` lives at `spacelift/static/kv/data/api_key` and its metadata at `spacelift/static/kv/metadata/api_key`.
 
 ## 04. Write static secrets without leaking them to state
 
-The classic trap is `data_json = jsonencode({...})`: the secret is persisted
-to the state file. With Terraform 1.11 and Vault provider 5.x, use write-only
-arguments instead:
+- The classic trap is `data_json = jsonencode({...})`: the secret is persisted to the state file.
+- With Terraform 1.11 and Vault provider 5.x, use write-only arguments instead:
 
 ```hcl
 variable "app_api_key" {
@@ -138,10 +134,10 @@ resource "vault_kv_secret_v2" "app" {
 - `ephemeral = true` on the variable: its value is never saved.
 - `data_json_wo`: write-only, never read back from the API, never in state.
 - `data_json_wo_version`: bump it (2, 3, ...) whenever the value changes.
-  Write-only values cannot be compared, so the version number is what tells
-  Terraform to rewrite the secret.
+- Write-only values cannot be compared, so the version number is what tells Terraform to
+  rewrite the secret.
 
-Pass the value at run time instead of storing it in a tfvars file:
+- Pass the value at run time instead of storing it in a tfvars file:
 
 ```sh
 terraform apply -var="app_api_key=$(openssl rand -hex 16)"
@@ -149,7 +145,7 @@ terraform apply -var="app_api_key=$(openssl rand -hex 16)"
 
 ## 05. Read secrets: data source vs ephemeral resource
 
-The plain data source works everywhere but persists what it reads:
+- The plain data source works everywhere but persists what it reads:
 
 ```hcl
 data "vault_kv_secret_v2" "fetch" {
@@ -158,8 +154,8 @@ data "vault_kv_secret_v2" "fetch" {
 }
 ```
 
-The ephemeral resource fetches the value for a single operation and never
-writes it to state or plan:
+- The ephemeral resource fetches the value for a single operation and never writes it to
+  state or plan:
 
 ```hcl
 ephemeral "vault_kv_secret_v2" "app" {
@@ -169,10 +165,9 @@ ephemeral "vault_kv_secret_v2" "app" {
 }
 ```
 
-`mount_id` defers the read until apply, after the mount exists. The value can
-flow into other ephemeral contexts (write-only arguments, other ephemeral
-resources, provider configuration) - not into ordinary resource arguments or
-outputs.
+- `mount_id` defers the read until apply, after the mount exists.
+- The value can flow into other ephemeral contexts (write-only arguments, other ephemeral
+  resources, provider configuration) - not into ordinary resource arguments or outputs.
 
 |                          | data source   | ephemeral resource |
 | ------------------------ | ------------- | ------------------ |
@@ -203,14 +198,15 @@ resource "vault_policy" "reader" {
 }
 ```
 
-Vault is deny by default: a token can do exactly what the listed paths allow
-and nothing else. Attach the policy to whatever token the consumer receives.
+- Vault is deny by default: a token can do exactly what the listed paths allow and nothing
+  else.
+- Attach the policy to whatever token the consumer receives.
 
 ## 07. Auth methods: log in to get a token
 
-The root token is fine on your laptop and never for a team. An auth method
-turns a real credential into a scoped Vault token. Locally, `userpass` is the
-simplest:
+- The root token is fine on your laptop and never for a team.
+- An auth method turns a real credential into a scoped Vault token.
+- Locally, `userpass` is the simplest:
 
 ```hcl
 resource "vault_auth_backend" "userpass" {
@@ -239,14 +235,13 @@ provider "vault" {
 }
 ```
 
-The password is write-only on the user, the token exists only for the run,
-and the aliased provider now acts as `app` - any resource with
-`provider = vault.app` is limited by the policy.
+- The password is write-only on the user, the token exists only for the run, and the aliased
+  provider now acts as `app` - any resource with `provider = vault.app` is limited by the policy.
 
-In production, pick the auth method that matches where Terraform runs:
-managed identity on Azure VMs (the Azure auth method), Kubernetes auth on
-Kubernetes workers, JWT/OIDC for Spacelift or GitHub Actions. The Azure auth
-method looks like this (needs Azure):
+- In production, pick the auth method that matches where Terraform runs: managed identity on
+  Azure VMs (the Azure auth method), Kubernetes auth on Kubernetes workers, JWT/OIDC for
+  Spacelift or GitHub Actions.
+- The Azure auth method looks like this (needs Azure):
 
 ```hcl
 resource "vault_auth_backend" "azure" {
@@ -274,11 +269,10 @@ resource "vault_azure_auth_backend_role" "workers" {
 
 ## 08. Dynamic secrets
 
-Static secrets are values someone still has to create and rotate. Dynamic
-secret engines create the credential on request and Vault revokes it when
-the TTL expires: no shared secret to leak, and every run gets its own
-identity. `03-dynamic-secrets` wires the database engine to a Postgres in
-Docker:
+- Static secrets are values someone still has to create and rotate.
+- Dynamic secret engines create the credential on request and Vault revokes it when the TTL
+  expires: no shared secret to leak, and every run gets its own identity. `03-dynamic-secrets` wires the
+  database engine to a Postgres in Docker:
 
 ```sh
 docker run --rm --name pg-vault \
@@ -325,12 +319,13 @@ ephemeral "vault_database_secret" "app" {
 }
 ```
 
-Every apply creates a fresh Postgres user with a 10 minute TTL and Vault
-drops it afterwards. Size the TTL to the job: long enough for the deployment,
-short enough that it is gone right after.
+- Every apply creates a fresh Postgres user with a 10 minute TTL and Vault drops it
+  afterwards.
+- Size the TTL to the job: long enough for the deployment, short enough that it is gone
+  right after.
 
-The same pattern with the Azure secret engine (needs Azure) generates Entra
-ID service principal client secrets instead of database users:
+- The same pattern with the Azure secret engine (needs Azure) generates Entra ID service
+  principal client secrets instead of database users:
 
 ```hcl
 resource "vault_azure_secret_backend" "azure" {
@@ -350,23 +345,26 @@ resource "vault_azure_secret_backend_role" "app" {
 }
 ```
 
-A consumer then reads `data.vault_azure_access_credentials.app` and feeds
-`client_id` / `client_secret` straight into the `azurerm` provider.
+- A consumer then reads `data.vault_azure_access_credentials.app` and feeds `client_id` / `client_secret` straight into the `azurerm` provider.
 
 ## 09. Best practices
 
-1. **Manage Vault with Terraform** - engines, auth methods and policies go
-   through the same review and plan/apply workflow as the rest of your
-   infrastructure.
-2. **Keep secrets out of state** - ephemeral resources to read, write-only
-   arguments to write, `ephemeral = true` variables to carry values.
-3. **Prefer dynamic secrets** - databases, Azure, AWS, GCP, Kubernetes and
-   HCP Terraform all support them; if the platform can issue short-lived
-   credentials, use that instead of a static secret.
-4. **Match the auth method to where Terraform runs** - and never hardcode a
-   Vault token in production.
-5. **Apply least-privilege policies** - one scoped policy per
-   configuration, not one admin token for everything.
+- 1.
+- **Manage Vault with Terraform** - engines, auth methods and policies go through the same
+  review and plan/apply workflow as the rest of your infrastructure.
+- 2.
+- **Keep secrets out of state** - ephemeral resources to read, write-only arguments to
+  write, `ephemeral = true` variables to carry values.
+- 3.
+- **Prefer dynamic secrets** - databases, Azure, AWS, GCP, Kubernetes and HCP Terraform all
+  support them; if the platform can issue short-lived credentials, use that instead of a
+  static secret.
+- 4.
+- **Match the auth method to where Terraform runs** - and never hardcode a Vault token in
+  production.
+- 5.
+- **Apply least-privilege policies** - one scoped policy per configuration, not one admin
+  token for everything.
 
 ## 10. Cleanup
 
@@ -374,5 +372,5 @@ A consumer then reads `data.vault_azure_access_credentials.app` and feeds
 terraform destroy    # in each example folder
 ```
 
-Then stop the Vault dev server with Ctrl-C - everything it held lives only
-in memory - and remove the Postgres container.
+- Then stop the Vault dev server with Ctrl-C - everything it held lives only in memory - and
+  remove the Postgres container.

@@ -1,0 +1,13 @@
+# Local Terraform initialization directory; terraform init can recreate it.
+.terraform/
+
+# State (including backups) tracks real containers. Keep it through destroy.
+*.tfstate*
+
+# Saved plans can contain input values and are tied to the state they used.
+*.tfplan
+
+# Generated Packer build metadata, its lock file, and optional debug log.
+packer-manifest.json
+packer-manifest.json.lock
+packer.log

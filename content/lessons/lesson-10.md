@@ -1,6 +1,6 @@
 ### Terraform CLI Docs - `terraform refresh`
 
-Docs: [https://www.terraform.io/docs/cli/commands/refresh.html](https://www.terraform.io/docs/cli/commands/refresh.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/refresh.html](https://www.terraform.io/docs/cli/commands/refresh.html)
 
 #### Notes
 

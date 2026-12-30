@@ -1,0 +1,31 @@
+[
+  {
+    "title": "Getting started",
+    "lessons": [
+      1,
+      2
+    ]
+  },
+  {
+    "title": "Templates and artifacts",
+    "lessons": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "title": "Production image pipelines",
+    "lessons": [
+      7,
+      8
+    ]
+  },
+  {
+    "title": "Capstone: Packer + Terraform",
+    "lessons": [
+      9
+    ]
+  }
+]

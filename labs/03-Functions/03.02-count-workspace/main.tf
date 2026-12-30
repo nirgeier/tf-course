@@ -1,3 +1,4 @@
+# Use the workspace's supplied count and include its name in each output filename.
 
 variable "number_of_files" {}
 

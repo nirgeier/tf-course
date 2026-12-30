@@ -2,7 +2,7 @@
 
 - The `templatefile()` function accepts couple of inputs:
 - A template file (\*.tftpl)
-- Variable – which could be a list or map.
+- Variable - which could be a list or map.
 
 ## File provisioned
 
@@ -18,8 +18,8 @@
 
 ## 04. Template directives: loops and conditionals
 
-`templatefile()` is more than `${...}` interpolation - templates support
-directives for looping and branching:
+- `templatefile()` is more than `${...}` interpolation - templates support directives for looping and
+  branching:
 
 ```
 %{ for env, ip in hosts ~}
@@ -31,15 +31,14 @@ ${env} - ${ip}
 %{ endif }
 ```
 
-The `~` strip marker trims the whitespace and newline around the directive,
-which is how you get clean output without blank lines between entries.
+- The `~` strip marker trims the whitespace and newline around the directive, which is how
+  you get clean output without blank lines between entries.
 
 ## 05. templatefile with variables
 
-`templatefile(path, vars)` - every `${name}` in the template resolves against
-the `vars` map:
+- `templatefile(path, vars)` - every `${name}` in the template resolves against the `vars` map:
 
-`template.tpl`:
+- `template.tpl`:
 
 ```
 %{for env, ip in yaml_data~}
@@ -47,7 +46,7 @@ ${env} - ${ip}
 %{endfor~}
 ```
 
-`main.tf`:
+- `main.tf`:
 
 ```hcl
 locals {
@@ -62,10 +61,10 @@ output "rendered" {
 
 ## 06. yamldecode / jsondecode + templatefile
 
-`labs/yaml-template` is the full sample: `input.yaml` holds environment
-addresses, `template.tpl` loops over them, and `main.tf` renders it:
+- `labs/yaml-template` is the full sample: `input.yaml` holds environment addresses, `template.tpl` loops over them, and `main.tf`
+  renders it:
 
-`input.yaml`:
+- `input.yaml`:
 
 ```yaml
 dev: "10.10.10.10"
@@ -91,15 +90,14 @@ resource "local_file" "debugger" {
 }
 ```
 
-The same pattern works for JSON with `jsondecode(file(...))`, and
-`jsonencode` / `yamlencode` go the other direction (HCL value -> JSON/YAML
-string). That is how Terraform feeds structured config into user_data
-scripts, Kubernetes manifests and pipeline files.
+- The same pattern works for JSON with `jsondecode(file(...))`, and `jsonencode` / `yamlencode` go the other direction (HCL
+  value -> JSON/YAML string).
+- That is how Terraform feeds structured config into user_data scripts, Kubernetes manifests
+  and pipeline files.
 
 ## 07. local_file and a variable trap
 
-`local_file` writes a string to disk - handy for inspecting rendered
-templates:
+- `local_file` writes a string to disk - handy for inspecting rendered templates:
 
 ```hcl
 resource "local_file" "output" {
@@ -108,7 +106,7 @@ resource "local_file" "output" {
 }
 ```
 
-`labs/write-local-file` shows a trap worth remembering:
+- `labs/write-local-file` shows a trap worth remembering:
 
 ```hcl
 variable "file_name" {
@@ -117,7 +115,7 @@ variable "file_name" {
 }
 ```
 
-It does not - `terraform plan` fails with:
+- It does not - `terraform plan` fails with:
 
 ```
 Error: Variables not allowed
@@ -126,9 +124,9 @@ Error: Variables not allowed
 Variables may not be used here.
 ```
 
-`path.module` (and `path.root`, `path.cwd`) are only available inside
-module expressions, not in variable defaults. Declare the variable without a
-default and set it at the resource, or use a `locals` block:
+- `path.module` (and `path.root`, `path.cwd`) are only available inside module expressions, not in variable
+  defaults.
+- Declare the variable without a default and set it at the resource, or use a `locals` block:
 
 ```hcl
 variable "file_name" {

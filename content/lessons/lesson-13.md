@@ -1,6 +1,6 @@
 ## Terraform docs - `terraform plan -destroy` and `-refresh-only`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/plan](https://developer.hashicorp.com/terraform/cli/commands/plan)
 
 #### Notes
 
@@ -25,7 +25,8 @@ terraform apply -refresh-only    # execute the refresh
 ```
 
 - `-refresh-only` updates the state file to match the real world **without planning any config changes** - perfect for scheduled drift detection in CI.
-- It will not fix drift; it only makes the state honest. Next, a normal plan shows what config changes are needed.
+- It will not fix drift; it only makes the state honest.
+- Next, a normal plan shows what config changes are needed.
 
 ## 03. Narrow the blast radius
 
@@ -40,6 +41,10 @@ terraform apply -refresh-only    # execute the refresh
 
 ## 04. Hands-On
 
-1. Run `terraform plan -destroy` and count the resources it would remove.
-2. Delete a resource by hand (outside Terraform), run `terraform plan -refresh-only`, and observe the state update with no config diff.
-3. Run a normal `terraform plan` afterwards - it now proposes recreating the deleted resource.
+- 1.
+- Run `terraform plan -destroy` and count the resources it would remove.
+- 2.
+- Delete a resource by hand (outside Terraform), run `terraform plan -refresh-only`, and observe the state update with
+  no config diff.
+- 3.
+- Run a normal `terraform plan` afterwards - it now proposes recreating the deleted resource.

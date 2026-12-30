@@ -1,6 +1,5 @@
-This lab shows how to package infrastructure as a **module** - reusable,
-parameterized code with its own inputs and outputs - and how to consume one
-from the Terraform Registry.
+- This lab shows how to package infrastructure as a **module** - reusable, parameterized
+  code with its own inputs and outputs - and how to consume one from the Terraform Registry.
 
 ---
 
@@ -12,15 +11,15 @@ from the Terraform Registry.
 - A module exposes **input variables** (parameters) and **outputs**
   (values returned to the caller).
 
-Every Terraform configuration is technically a module; the root module is
-the one you run `terraform apply` in.
+- Every Terraform configuration is technically a module; the root module is the one you run
+  `terraform apply` in.
 
 ---
 
 ## 02. Calling a module
 
-The sample in `labs/modules/main.tf` calls a community module from GitHub
-and passes it arguments through variables:
+- The sample in `labs/modules/main.tf` calls a community module from GitHub and passes it arguments through
+  variables:
 
 ```hcl
 
@@ -38,7 +37,7 @@ output "instance_public_ip_address" {
 }
 ```
 
-with matching inputs in `variables.tf`:
+- with matching inputs in `variables.tf`:
 
 ```hcl
 variable "region" {
@@ -58,7 +57,7 @@ variable "tag" {
 }
 ```
 
-Key points:
+- Key points:
 
 - `source` can be a local path, a registry module, a Git URL or HTTP.
 - You reference module outputs with `module.<NAME>.<OUTPUT>`.
@@ -76,15 +75,14 @@ Key points:
 | Git                             | `source = "github.com/org/repo.git"`                 |
 | HTTP URL                        | `source = "https://example.com/module.zip"`          |
 
-Version any remote source with `version`, `ref` or a `git` commit argument.
+- Version any remote source with `version`, `ref` or a `git` commit argument.
 
 ---
 
 ## 04. The globals pattern
 
-A very common pattern (used throughout the AWS labs of this course) is a
-`modules/globals` module that centralizes shared values and re-exports them
-as outputs:
+- A very common pattern (used throughout the AWS labs of this course) is a `modules/globals` module that
+  centralizes shared values and re-exports them as outputs:
 
 ```hcl
 # modules/globals/vars.tf
@@ -97,7 +95,7 @@ output "region" {
 }
 ```
 
-and consumed by the root module:
+- and consumed by the root module:
 
 ```hcl
 module "globals" {
@@ -109,28 +107,28 @@ provider "aws" {
 }
 ```
 
-This gives you a single place to change shared configuration, and makes each
-consumer module self-documenting about what it needs.
+- This gives you a single place to change shared configuration, and makes each consumer
+  module self-documenting about what it needs.
 
 ---
 
 ## 05. Build your own module from scratch
 
-Everything so far consumed someone else's module. The rest of this section
-builds one: a small `label` module that standardizes naming and tags, then
-uses it from a root configuration. No cloud account needed - it uses no
-resources, only locals and outputs.
+- Everything so far consumed someone else's module.
+- The rest of this section builds one: a small `label` module that standardizes naming and
+  tags, then uses it from a root configuration.
+- No cloud account needed - it uses no resources, only locals and outputs.
 
 ### a. When to extract a module
 
-Extract when at least one holds:
+- Extract when at least one holds:
 
 - the same block is pasted in 2+ places,
 - the block has invariants callers must not break (encryption, tags, naming),
 - the block is a concept ("a queue with its dead-letter policy").
 
-Do not wrap a single resource "just because" - every module is indirection
-you will have to debug later.
+- Do not wrap a single resource "just because" - every module is indirection you will have
+  to debug later.
 
 ### b. Scaffold the module
 
@@ -139,10 +137,10 @@ mkdir -p ~/terraform-workshop/30-modules/modules/label
 cd ~/terraform-workshop/30-modules
 ```
 
-A module is just a folder of `.tf` files. Four files is the conventional
-shape: `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`.
+- A module is just a folder of `.tf` files.
+- Four files is the conventional shape: `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`.
 
-`modules/label/versions.tf` - what the module needs, not what the caller needs:
+- `modules/label/versions.tf` - what the module needs, not what the caller needs:
 
 ```hcl
 terraform {
@@ -150,9 +148,9 @@ terraform {
 }
 ```
 
-`modules/label/variables.tf` - the module's public API. Everything callers
-can set lives here, with a type, a description and `validation` where a
-wrong value would be expensive:
+- `modules/label/variables.tf` - the module's public API.
+- Everything callers can set lives here, with a type, a description and `validation` where a wrong
+  value would be expensive:
 
 ```hcl
 variable "name" {
@@ -183,7 +181,8 @@ variable "extra_tags" {
 }
 ```
 
-`modules/label/main.tf` - the implementation. Callers never see this part:
+- `modules/label/main.tf` - the implementation.
+- Callers never see this part:
 
 ```hcl
 locals {
@@ -198,7 +197,7 @@ locals {
 }
 ```
 
-`modules/label/outputs.tf` - the only values the caller can reach:
+- `modules/label/outputs.tf` - the only values the caller can reach:
 
 ```hcl
 output "prefix" {
@@ -214,7 +213,7 @@ output "tags" {
 
 ### c. Call it from the root module
 
-`main.tf` in the project root:
+- `main.tf` in the project root:
 
 ```hcl
 module "app" {
@@ -242,13 +241,14 @@ terraform apply -auto-approve
 terraform output
 ```
 
-`terraform init` records local modules in `.terraform/modules/modules.json`.
-Changes to a **local** module are picked up on the next command; remote
-sources (git, registry) only refresh with `terraform init -upgrade`.
+- `terraform init` records local modules in `.terraform/modules/modules.json`.
+- Changes to a **local** module are picked up on the next command; remote sources (git,
+  registry) only refresh with `terraform init -upgrade`.
 
 ### d. Prove the contract
 
-A module's validation is only real if you test it. Break it on purpose:
+- A module's validation is only real if you test it.
+- Break it on purpose:
 
 ```sh
 sed -i 's/environment = "dev"/environment = "production"/' main.tf
@@ -258,12 +258,11 @@ terraform plan
 sed -i 's/environment = "production"/environment = "dev"/' main.tf
 ```
 
-The caller gets a clear message instead of a half-applied mess.
+- The caller gets a clear message instead of a half-applied mess.
 
 ### e. Optional inputs and object types
 
-Long input lists get unwieldy - group them into an object with
-`optional()` defaults:
+- Long input lists get unwieldy - group them into an object with `optional()` defaults:
 
 ```hcl
 variable "settings" {
@@ -276,10 +275,8 @@ variable "settings" {
 }
 ```
 
-`optional(type, default)` lets callers set only what they care about:
-`settings = { replicas = 3 }` keeps `logs = true`.
-Mark secrets with `sensitive = true` - Terraform then hides the value from
-plan/apply output.
+- `optional(type, default)` lets callers set only what they care about: `settings = { replicas = 3 }` keeps `logs = true`.
+- Mark secrets with `sensitive = true` - Terraform then hides the value from plan/apply output.
 
 ### f. Modules behave like resources
 
@@ -293,8 +290,8 @@ module "queue" {
 ```
 
 - `count` and `for_each` work on modules exactly as on resources.
-- `source` must be a **literal string** - you cannot interpolate a variable
-  into it. Per-instance differences go through variables.
+- `source` must be a **literal string** - you cannot interpolate a variable into it.
+- Per-instance differences go through variables.
 
 ### g. Providers and modules
 
@@ -325,8 +322,8 @@ source  = "terraform-aws-modules/vpc/aws"
 version = "~> 5.0"
 ```
 
-Never point production at a branch - pin a tag or commit. Bump the version
-deliberately and read the module's CHANGELOG.
+- Never point production at a branch - pin a tag or commit.
+- Bump the version deliberately and read the module's CHANGELOG.
 
 ### i. Module checklist
 
@@ -337,8 +334,8 @@ deliberately and read the module's CHANGELOG.
 - a README with a usage example
 - `terraform fmt -check` and `terraform validate` in CI
 - one module = one concept; compose small modules instead of one mega-module
-- refactoring into a module? Move state with `moved` blocks instead of
-  destroy/recreate
+- refactoring into a module?
+- Move state with `moved` blocks instead of destroy/recreate
 
 ### j. Cleanup
 

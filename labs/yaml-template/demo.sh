@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# Regenerate the YAML, template, and HCL in demo_folder, then apply without prompting.
+
 # rm      -rf demo_folder
 # mkdir   -p  demo_folder
 cd          demo_folder

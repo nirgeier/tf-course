@@ -1,4 +1,7 @@
 #!/bin/bash
+# This demo recreates packer_docker_tutorial and illustrates image metadata.
+# It does not install Nginx, and the generated template omits the checked-in
+# snapshot's ENTRYPOINT. A successful image build would not prove it can run.
 
 # First, install the HashiCorp tap, a repository of all our Homebrew packages.
 # brew tap hashicorp/tap

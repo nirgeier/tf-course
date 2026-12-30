@@ -1,3 +1,6 @@
+# Read this as a legacy bootstrap example: the S3 backend block is disabled,
+# and the sample principal and lock-table names must be reconciled in a copy.
+# force_destroy can delete versioned state objects; never target a shared bucket.
 locals {
   s3_bucket_name = "terraform-state-nirg1"
   access_key     = "xxx"

@@ -1,3 +1,5 @@
+# Inspect the proposed name, annotation, and label in the plan. The combined
+# example in ../main.tf manages the same namespace, so choose only one root.
 # Create Kubernetes namespace
 resource "kubernetes_namespace" "tf_namespace_advanced" {
 

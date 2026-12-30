@@ -1,4 +1,6 @@
 #!/bin/bash
+# This demo deletes and recreates packer_tutorial in the current directory.
+# Read it first; use the checked-in template to inspect the local Alpine build.
 
 # First, install the HashiCorp tap, a repository of all our Homebrew packages.
 # brew tap hashicorp/tap

@@ -1,3 +1,6 @@
+# The external dev-setup.yml is not provided. Trace each required config key
+# through this file and its consumers; do not put credentials in the YAML.
+# pipeline_variables contains secrets that must not be printed or committed.
 data "azurerm_client_config" "current" {
 }
 

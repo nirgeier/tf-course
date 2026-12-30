@@ -1,6 +1,6 @@
 ## Terraform docs - `terraform state mv`, `rm` and `replace-provider`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/state](https://developer.hashicorp.com/terraform/cli/commands/state)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/state](https://developer.hashicorp.com/terraform/cli/commands/state)
 
 #### Notes
 
@@ -33,7 +33,8 @@ terraform state mv module.old.module.new        # whole modules can move too
 terraform state rm kubernetes_namespace.codewizard
 ```
 
-- Removes the resource from state - Terraform will no longer manage or destroy it. The real resource keeps running.
+- Removes the resource from state - Terraform will no longer manage or destroy it.
+- The real resource keeps running.
 - Typical uses: handing a resource to another stack, or detaching before re-importing it under a new address.
 - There is also a declarative `removed` block for planning the detach in code:
 
@@ -79,6 +80,9 @@ terraform state push new-backend.tfstate # upload (rare, dangerous - use migrate
 
 ## 06. Hands-On
 
-1. Apply the lab config, then `terraform state mv` a resource to a new address (edit the `.tf` accordingly) and confirm the plan is clean.
-2. `terraform state rm` a resource and verify `terraform plan` no longer mentions it.
-3. Pull a state backup, and re-import or re-`mv` the resource back.
+- 1.
+- Apply the lab config, then `terraform state mv` a resource to a new address (edit the `.tf` accordingly)
+  and confirm the plan is clean.
+- 2. `terraform state rm` a resource and verify `terraform plan` no longer mentions it.
+- 3.
+- Pull a state backup, and re-import or re-`mv` the resource back.

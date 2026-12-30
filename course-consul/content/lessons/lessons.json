@@ -1,0 +1,9 @@
+[
+  {"id": 1, "title": "Consul Architecture and Local Setup", "summary": "Understand agents, servers, consensus and the service catalog.", "file": "lessons/lesson-01.md"},
+  {"id": 2, "title": "Register Services and Check Health", "summary": "Register instances with distinct IDs and compare catalog and health results.", "file": "lessons/lesson-02.md"},
+  {"id": 3, "title": "Discover Services with DNS and HTTP", "summary": "Query A and SRV records and understand DNS caching and filtering.", "file": "lessons/lesson-03.md"},
+  {"id": 4, "title": "KV, Compare-and-Set and Watches", "summary": "Store nonsecret configuration and demonstrate optimistic concurrency.", "file": "lessons/lesson-04.md"},
+  {"id": 5, "title": "ACL Policies and Scoped Tokens", "summary": "Bootstrap a separate test agent and verify permitted and denied writes.", "file": "lessons/lesson-05.md"},
+  {"id": 6, "title": "Service Mesh and Production Operations", "summary": "Separate discovery from mesh traffic, and design a secured deployment.", "file": "lessons/lesson-06.md"},
+  {"id": 7, "title": "Capstone: Discover Healthy Services and Recover from Failure", "summary": "Run two local instances, observe one failing, and verify discovery recovers.", "file": "../labs/capstone/README.md"}
+]

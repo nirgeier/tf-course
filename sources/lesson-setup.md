@@ -1,5 +1,5 @@
 This lab sets up everything you need for the rest of the course: Terraform itself,
-plus a local Kubernetes toolchain (minikube, kubectl, Helm) that the later labs use
+plus a local Kubernetes toolchain (kind, kubectl, Helm) that the later labs use
 as a provider target - no cloud account required.
 
 ---
@@ -39,13 +39,18 @@ as a provider target - no cloud account required.
 
 ## 01. Install
 
-### 01.01. Install minikube
+### 01.01. Install kind and kubectl
 
 ```sh
-# Install minikube
-curl -fsSL -o minikube \
-  https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 \
-  && chmod +x minikube
+curl -fsSL -o kind \
+  https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 \
+  && chmod +x kind \
+  && sudo install -m 0755 kind /usr/local/bin/kind
+
+curl -fsSL -o kubectl \
+  https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl \
+  && chmod +x kubectl \
+  && sudo install -m 0755 kubectl /usr/local/bin/kubectl
 ```
 
 ### 01.02. Install helm
@@ -72,7 +77,7 @@ brew install hashicorp/tap/terraform
 
 ### 01.04. The automated installer
 
-The full interactive installation (minikube + helm + Terraform) is scripted:
+The full interactive installation (kind + kubectl + helm + Terraform) is scripted:
 
 ```sh
 ./labs/00-Setup/setup.sh
@@ -83,8 +88,12 @@ The full interactive installation (minikube + helm + Terraform) is scripted:
 ## 02. Verify installation
 
 ```sh
-# check minikube
-minikube status
+# check kind
+kind version
+kind get clusters
+
+# check kubectl
+kubectl version --client
 
 # Check helm
 helm version
@@ -99,7 +108,7 @@ terraform version
 Start the local cluster used by the Kubernetes labs later in the course:
 
 ```sh
-minikube start
+kind create cluster --name tf-course --image kindest/node:v1.37.0
 ```
 
 > **Tip**

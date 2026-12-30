@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Demonstrate apply on a disposable cluster: delete the old namespace, then apply without prompting.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 

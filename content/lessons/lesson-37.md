@@ -1,15 +1,14 @@
-Real projects need **dev / staging / prod** from the same code. This lab
-compares the two mainstream approaches - separate directories and
-workspaces - and wires each environment to its own remote state
-(covered in the DevOps Directive course, "Managing Multiple Environments",
-and in the Kubesimplify crash course).
+- Real projects need **dev / staging / prod** from the same code.
+- This lab compares the two mainstream approaches - separate directories and workspaces -
+  and wires each environment to its own remote state (covered in the DevOps Directive
+  course, "Managing Multiple Environments", and in the Kubesimplify crash course).
 
 ---
 
 ## 01. Option A - separate directories + shared modules
 
-The most explicit approach: one root configuration per environment, all
-reusing the same modules.
+- The most explicit approach: one root configuration per environment, all reusing the same
+  modules.
 
 ```
 infra/
@@ -43,16 +42,15 @@ cd envs/dev  && terraform init && terraform apply -var-file=dev.tfvars
 cd ../prod   && terraform init && terraform apply -var-file=prod.tfvars
 ```
 
-Advantages: everything about an environment is visible in one folder;
-different provider accounts/regions per env are trivial; blast radius is
-physically separated.
+- Advantages: everything about an environment is visible in one folder; different provider
+  accounts/regions per env are trivial; blast radius is physically separated.
 
 ---
 
 ## 02. Option B - workspaces
 
-Terraform's built-in mechanism: one configuration, several isolated state
-files selected by name (lesson 15 covers the commands):
+- Terraform's built-in mechanism: one configuration, several isolated state files selected
+  by name (lesson 15 covers the commands):
 
 ```sh
 terraform workspace new dev
@@ -61,8 +59,7 @@ terraform workspace select prod
 terraform apply -var="instance_count=3"
 ```
 
-Each workspace keeps its own state; `terraform.workspace` lets the config
-branch on the environment:
+- Each workspace keeps its own state; `terraform.workspace` lets the config branch on the environment:
 
 ```hcl
 locals {
@@ -80,7 +77,7 @@ locals {
 
 ## 03. Share data between environments
 
-Whatever the layout, environments consume each other through outputs:
+- Whatever the layout, environments consume each other through outputs:
 
 ```hcl
 data "terraform_remote_state" "network" {

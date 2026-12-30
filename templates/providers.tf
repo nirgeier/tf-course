@@ -1,8 +1,8 @@
 # Add the kubernetes provider
 provider "kubernetes" {
-  # Set the minikube context
-  # Tell Terraform that we are running our cluster under Minikube.
-  config_context_cluster = "minikube"
+  # Set the kind context
+  # Tell Terraform that we are running our cluster under kind.
+  config_context_cluster = "kind-tf-course"
 
   # Set the path to the kubeconfig
   config_path = "~/.kube/config"

@@ -1,17 +1,16 @@
-This lab covers Terraform's iteration and expression toolkit: the `count`
-meta-argument, `for_each`, dynamic blocks, and the built-in function library
-used to build real (and repeatable) infrastructure.
+- This lab covers Terraform's iteration and expression toolkit: the `count` meta-argument,
+  `for_each`, dynamic blocks, and the built-in function library used to build real (and
+  repeatable) infrastructure.
 
-All samples run locally against the `local_file` / `local` providers - no
-cloud account required.
+- All samples run locally against the `local_file` / `local` providers - no cloud account required.
 
 ---
 
 ## 01. `count` - create N identical resources
 
-The `count` meta-argument accepts a whole number and creates that many
-instances of the resource. Each instance gets a distinct object with a
-`count.index` attribute starting at 0:
+- The `count` meta-argument accepts a whole number and creates that many instances of the
+  resource.
+- Each instance gets a distinct object with a `count.index` attribute starting at 0:
 
 ```hcl
 ### This demo will create local files with a prefix counter index
@@ -30,7 +29,7 @@ resource "local_file" "counter_demo" {
 }
 ```
 
-Run it:
+- Run it:
 
 ```sh
 terraform init
@@ -48,7 +47,7 @@ ls counter-*.txt
 
 ## 02. `count` with a variable
 
-Make the number of resources configurable instead of hardcoded:
+- Make the number of resources configurable instead of hardcoded:
 
 ```hcl
 variable "number_of_files" {}
@@ -68,8 +67,8 @@ terraform plan -var="number_of_files=5"
 
 ## 03. `count` + workspace
 
-Combine `count` with the current workspace to generate per-environment files
-(used later by the Workspaces lab):
+- Combine `count` with the current workspace to generate per-environment files (used later by
+  the Workspaces lab):
 
 ```hcl
 variable "number_of_files" {}
@@ -93,8 +92,7 @@ terraform apply -var="number_of_files=3"
 
 ## 04. `for_each` - iterate maps and sets
 
-`for_each` iterates over a **map or set** and gives each instance a stable
-`each.key` / `each.value` pair:
+- `for_each` iterates over a **map or set** and gives each instance a stable `each.key` / `each.value` pair:
 
 ```hcl
 locals {
@@ -119,8 +117,8 @@ resource "local_file" "demo1" {
 
 ## 05. Dynamic blocks
 
-`dynamic "block"` generates nested blocks from a collection. This AWS sample
-opens one `ingress` rule per entry of a map variable:
+- `dynamic "block"` generates nested blocks from a collection.
+- This AWS sample opens one `ingress` rule per entry of a map variable:
 
 ```hcl
 variable "ports" {
@@ -150,7 +148,8 @@ resource "aws_security_group" "example" {
 
 ## 06. Functions in the wild
 
-Terraform ships a rich function library. Handy everyday examples:
+- Terraform ships a rich function library.
+- Handy everyday examples:
 
 ```sh
 echo 'split(",", "foo,bar,baz")' | terraform console
@@ -158,8 +157,7 @@ echo 'zipmap(["a","b"], [1,2])'  | terraform console
 echo 'merge({a=1}, {b=2})'       | terraform console
 ```
 
-The `labs/13-FunctionsB` folder holds more advanced samples
-(`zipmap`, `file` from JSON/YAML).
+- The `labs/13-FunctionsB` folder holds more advanced samples (`zipmap`, `file` from JSON/YAML).
 
 ---
 

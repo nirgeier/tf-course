@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Preview the namespace change, then apply it without a confirmation prompt.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 

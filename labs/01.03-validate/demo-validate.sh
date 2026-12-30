@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Compare validation before and after replacing the playground configuration with the failing fixture.
+
 YELLOW='\033[0;33m'
 RESET='\033[0m' # No Color
 

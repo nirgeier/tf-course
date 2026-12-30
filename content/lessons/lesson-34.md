@@ -4,9 +4,9 @@
 
 ### 01. Getting started
 
-- For this part we will be using minikube & Helm
-- If you don't have minikube installed, got back to the first lab.
-- Start minikube: `minikube start --driver=virtualbox`
+- For this part we will be using kind & Helm
+- If you don't have kind installed, go back to the first lab.
+- Start the cluster if needed: `kind create cluster --name tf-course --image kindest/node:v1.37.0`
 - In this lab we will learn how to work with Helm chart
 
 ### 01.01. Create `main.tf`
@@ -38,9 +38,9 @@ touch main.rf
   ```hcl
   # Add the kubernetes provider
   provider "kubernetes" {
-    # Set the minikbue context
-    # Tell Terraform that we are running our cluster under Minikube.
-    config_context_cluster = "minikube"
+    # Set the kind context
+    # Tell Terraform that we are running our cluster under kind.
+    config_context_cluster = "kind-tf-course"
 
     # Set the path to the kubeconfig
     config_path = "~/.kube/config"

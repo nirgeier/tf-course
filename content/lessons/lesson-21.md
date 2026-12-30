@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform providers`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/providers](https://developer.hashicorp.com/terraform/cli/commands/providers)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/providers](https://developer.hashicorp.com/terraform/cli/commands/providers)
 
 #### Notes
 

@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Apply the three-instance count example, then inspect its state and generated files.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 

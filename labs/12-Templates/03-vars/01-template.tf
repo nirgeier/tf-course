@@ -1,3 +1,4 @@
+# Use the legacy template provider to substitute id without writing a local output file.
 # terraform {
 #   required_providers {
 #     template = {

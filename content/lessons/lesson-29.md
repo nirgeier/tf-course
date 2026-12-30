@@ -18,9 +18,9 @@ kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
 ```sh
 # Add the kubernetes provider
 provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under Minikube.
-  config_context_cluster = "minikube"
+  # Set the kind context
+  # Tell Terraform that we are running our cluster under kind.
+  config_context_cluster = "kind-tf-course"
 
   # Set the path to the kubeconfig
   config_path = "~/.kube/config"
@@ -42,7 +42,7 @@ resource "kubernetes_namespace" "codewizard_namespace" {
 
 ### 01. `terraform workspace`
 
-Docs: [`terraform workspace`](https://www.terraform.io/docs/language/state/workspaces.html)
+- Docs: [`terraform workspace`](https://www.terraform.io/docs/language/state/workspaces.html)
 
 - Each Terraform configuration has an associated backend that defines how operations are executed and where persistent data such as the Terraform state are stored.
 - The persistent data stored in the backend belongs to a workspace.

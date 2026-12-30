@@ -1,6 +1,8 @@
-Resources with hardcoded values do not scale. This lab adds the two pieces that make a configuration reusable: input **variables** and output **values** - here on an SQS queue.
+- Resources with hardcoded values do not scale.
+- This lab adds the two pieces that make a configuration reusable: input **variables** and
+  output **values** - here on an SQS queue.
 
-Create a new lab directory:
+- Create a new lab directory:
 
 ```bash
 mkdir -p ~/terraform-aws-labs/02-sqs-queue
@@ -41,7 +43,8 @@ output "queue_url" {
 EOF
 ```
 
-An output exposes a value of the configuration: for humans reading `terraform output`, for other tools consuming it, and for other configurations using this one as a module.
+- An output exposes a value of the configuration: for humans reading `terraform output`, for other tools
+  consuming it, and for other configurations using this one as a module.
 
 ## 04. Apply and inspect
 
@@ -62,8 +65,12 @@ aws sqs send-message --queue-url "$QUEUE_URL" --message-body "order-1001"
 aws sqs receive-message --queue-url "$QUEUE_URL"
 ```
 
-The queue receives the message and hands it back - one more time and the emulator marks it invisible for the visibility timeout, exactly like SQS.
+- The queue receives the message and hands it back - one more time and the emulator marks it
+  invisible for the visibility timeout, exactly like SQS.
 
 ## 06. Exercise
 
-Change the default of `queue_name` to `"lab-orders-v2"` and run `terraform plan`. Because `name` is a force-new attribute, Terraform proposes to replace the queue - read the plan before answering. A "replace" means destroy + create, which for a queue means losing its messages.
+- Change the default of `queue_name` to `"lab-orders-v2"` and run `terraform plan`.
+- Because `name` is a force-new attribute, Terraform proposes to replace the queue - read the
+  plan before answering.
+- A "replace" means destroy + create, which for a queue means losing its messages.

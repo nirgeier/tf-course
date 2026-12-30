@@ -1,0 +1,9 @@
+[
+  {"id": 1, "title": "Vault Architecture and Local Setup", "summary": "Start a disposable server and trace storage, auth, policy and secrets engines.", "file": "lessons/lesson-01.md"},
+  {"id": 2, "title": "Versioned Secrets with KV v2", "summary": "Create, patch, inspect and recover a versioned secret.", "file": "lessons/lesson-02.md"},
+  {"id": 3, "title": "Policies and Workload Authentication", "summary": "Distinguish authentication from authorization and test an exact-path policy.", "file": "lessons/lesson-03.md"},
+  {"id": 4, "title": "Token Lifetimes and Dynamic Credentials", "summary": "Expire a short-lived token and distinguish leases from stored values.", "file": "lessons/lesson-04.md"},
+  {"id": 5, "title": "Transit Encryption and Key Rotation", "summary": "Encrypt data, rotate a key, and rewrap ciphertext to the new version.", "file": "lessons/lesson-05.md"},
+  {"id": 6, "title": "Production Operations and Terraform Boundaries", "summary": "Plan TLS, HA, audit logging, recovery and safe infrastructure integration.", "file": "lessons/lesson-06.md"},
+  {"id": 7, "title": "Capstone: Rotate and Revoke Application Secrets", "summary": "Sign in with AppRole, verify least privilege, rotate a secret and revoke access.", "file": "../labs/capstone/README.md"}
+]

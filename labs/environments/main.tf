@@ -1,5 +1,7 @@
 # Capstone skeleton (lesson 27) - fill in as you build bottom-up:
 # networking -> security -> database -> app.
+# The child module directories are not bundled. Build them and define their
+# inputs/outputs before connecting the commented references or running init.
 #
 # Reference implementations:
 #   https://github.com/kubesimplify/terraform-crash-course-2024

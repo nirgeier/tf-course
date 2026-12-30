@@ -1,3 +1,6 @@
+# This scaffold looks up an existing project/repo and registers an existing
+# pipeline YAML path. Keep the PAT out of source; review variable-group access
+# and both YAML and scheduled triggers before enabling the pipeline.
 provider "azuredevops" {
   org_service_url       = "https://dev.azure.com/"
   personal_access_token = "" # YOUR TOKEN HERE

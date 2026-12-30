@@ -1,3 +1,5 @@
+# This example looks up a vault in Identity-rg; it does not provision the vault.
+# Review the permissions and state exposure for each secret in pipeline_variables.
 # Plan to add new keyvault as part of setup process
 
 data "azurerm_key_vault" "infra_key_vault" {

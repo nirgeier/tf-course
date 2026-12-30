@@ -1,6 +1,6 @@
 ## Terraform docs - `terraform apply` flags
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/apply](https://developer.hashicorp.com/terraform/cli/commands/apply)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/apply](https://developer.hashicorp.com/terraform/cli/commands/apply)
 
 #### Notes
 
@@ -28,7 +28,8 @@ terraform apply -target=module.network   # whole subtree
 ```
 
 - Applies only the addressed resource (and its dependencies) - an emergency tool for un-sticking a broken apply.
-- **Not** a normal workflow: `-target` can leave the configuration and state inconsistent. Fix the code instead, and re-run without `-target` as soon as possible.
+- **Not** a normal workflow: `-target` can leave the configuration and state inconsistent.
+- Fix the code instead, and re-run without `-target` as soon as possible.
 
 ## 03. `-replace`: force recreation
 
@@ -52,6 +53,8 @@ terraform apply -replace='module.pod[0].kubernetes_pod.this'
 
 ## 05. Hands-On
 
-1. Apply with `-auto-approve` in your sandbox and note the missing prompt.
-2. `terraform plan -out=tfplan`, then `terraform apply tfplan` - compare the safety of both flows.
-3. Break one resource on purpose and repair it with `terraform apply -replace=<address>`.
+- 1.
+- Apply with `-auto-approve` in your sandbox and note the missing prompt.
+- 2. `terraform plan -out=tfplan`, then `terraform apply tfplan` - compare the safety of both flows.
+- 3.
+- Break one resource on purpose and repair it with `terraform apply -replace=<address>`.

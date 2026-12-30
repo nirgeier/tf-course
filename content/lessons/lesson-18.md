@@ -1,11 +1,13 @@
 ## Terraform CLI docs - `terraform console`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/console](https://developer.hashicorp.com/terraform/cli/commands/console)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/console](https://developer.hashicorp.com/terraform/cli/commands/console)
 
 #### Notes
 
 - The `terraform console` command provides a no-write REPL (read-eval-print loop) for evaluating expressions.
-- Nothing you type can change anything: the console is a **read-only** window into your configuration, variables, locals and state. That makes it the safest place to test an expression before it goes into a `.tf` file.
+- Nothing you type can change anything: the console is a **read-only** window into your
+  configuration, variables, locals and state.
+- That makes it the safest place to test an expression before it goes into a `.tf` file.
 
 ## 01. Starting and leaving the console
 
@@ -117,7 +119,12 @@ terraform console
 
 ## 09. Hands-On
 
-1. Open the console in the lab directory and evaluate one expression from each section above.
-2. Print `var.*` and `local.*`, then re-run with `TF_VAR_<name>=...` and watch the override.
-3. Rebuild one `for_each` key expression in the console until it produces exactly the keys you want, then paste it into the resource.
-4. Compare a console result with what `terraform plan` reports for the same expression - they must agree.
+- 1.
+- Open the console in the lab directory and evaluate one expression from each section above.
+- 2.
+- Print `var.*` and `local.*`, then re-run with `TF_VAR_<name>=...` and watch the override.
+- 3.
+- Rebuild one `for_each` key expression in the console until it produces exactly the keys you
+  want, then paste it into the resource.
+- 4.
+- Compare a console result with what `terraform plan` reports for the same expression - they must agree.

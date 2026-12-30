@@ -1,4 +1,7 @@
 #!/bin/bash
+# This demo recreates packer_docker_tutorial and tags an image locally; it does not
+# push to a registry. The generated template requires a newer plugin minimum
+# than the checked-in template.
 
 # First, install the HashiCorp tap, a repository of all our Homebrew packages.
 # brew tap hashicorp/tap

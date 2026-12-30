@@ -1,4 +1,6 @@
 # Lesson 30 - Vault + Terraform: dynamic secrets.
+# localhost in the connection URL is from Vault's point of view. Keep both
+# services isolated and check role scope and lease TTL without printing secrets.
 #
 # Instead of a shared static credential, Vault generates a brand new
 # credential per request and revokes it when its TTL expires. This example

@@ -1,0 +1,17 @@
+# Each service joins the default Compose network; the agent reaches nginx there.
+services:
+  consul:
+    image: hashicorp/consul:1.22.3
+    # Listen inside the container so the HTTP and DNS endpoints can be mapped.
+    # The host-side bindings below keep the unauthenticated agent on loopback.
+    command: ["agent", "-dev", "-client=0.0.0.0", "-ui"]
+    ports:
+      - "127.0.0.1:${CONSUL_LAB_HTTP_PORT:-18500}:8500/tcp"
+      - "127.0.0.1:${CONSUL_LAB_DNS_PORT:-18600}:8600/udp"
+      - "127.0.0.1:${CONSUL_LAB_DNS_PORT:-18600}:8600/tcp"
+  # The walkthrough registers these instances and attaches health checks.
+  # They have no published host ports.
+  web-a:
+    image: nginx:alpine
+  web-b:
+    image: nginx:alpine

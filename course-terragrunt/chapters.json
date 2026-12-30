@@ -1,0 +1,42 @@
+[
+ {
+  "id": 1,
+  "title": "Overview",
+  "lessons": [1]
+ },
+ {
+  "id": 2,
+  "title": "Architecture",
+  "lessons": [2]
+ },
+ {
+  "id": 3,
+  "title": "Blocks and Attributes",
+  "lessons": [3]
+ },
+ {
+  "id": 4,
+  "title": "Units and Modules",
+  "lessons": [4]
+ },
+ {
+  "id": 5,
+  "title": "Stacks",
+  "lessons": [5]
+ },
+ {
+  "id": 6,
+  "title": "Kubernetes Mini-Project",
+  "lessons": [6, 7]
+ },
+ {
+  "id": 7,
+  "title": "Advanced Workflows, Tips and Tricks",
+  "lessons": [8, 9, 10, 11]
+ },
+ {
+  "id": 8,
+  "title": "Multiple Environments",
+  "lessons": [12]
+ }
+]

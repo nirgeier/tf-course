@@ -1,0 +1,5 @@
+[
+  {"title": "Vault fundamentals", "lessons": [1, 2]},
+  {"title": "Identity and secret engines", "lessons": [3, 4, 5]},
+  {"title": "Operations and capstone", "lessons": [6, 7]}
+]

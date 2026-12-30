@@ -3,7 +3,7 @@
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
   - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Samples/Azure-devops-pipeline-setup>
-  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
+  - Use an isolated lab environment (kind or a sandbox account) before touching real systems.
 
 ## Scope
   - The standard workflow

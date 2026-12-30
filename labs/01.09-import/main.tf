@@ -1,8 +1,10 @@
+# Import skeleton for an existing namespace via the local kubectl proxy on port 34567.
+# Supply matching namespace metadata in a disposable copy before planning.
 # Add the kubernetes provider 
 provider "kubernetes" {
-  # Set the minikbue context
-  # Tell Terraform that we are running our cluster under Minikube.
-  config_context_cluster = "minikube"
+  # Set the kind context
+  # Tell Terraform that we are running our cluster under kind.
+  config_context_cluster = "kind-tf-course"
 
   # Set the path to the kubeconfig
   config_path = "~/.kube/config"

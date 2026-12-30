@@ -1,10 +1,9 @@
-The capstone: a complete, real-world Terraform project - the practice
-project from the Kubesimplify crash course, shaped into this course's
-final lab. You will provision a small application stack on AWS: networking,
-a database, an application server and a remote state backend, organized
-with modules.
+- The capstone: a complete, real-world Terraform project - the practice project from the
+  Kubesimplify crash course, shaped into this course's final lab.
+- You will provision a small application stack on AWS: networking, a database, an
+  application server and a remote state backend, organized with modules.
 
-Reference implementations:
+- Reference implementations:
 
 - Course repo: <https://github.com/kubesimplify/terraform-crash-course-2024>
 - Demo application: <https://github.com/verma-kunal/nodejs-mysql>
@@ -23,7 +22,7 @@ Reference implementations:
   code:  modules/{networking,security,database,app} + root main.tf
 ```
 
-Components:
+- Components:
 
 | Component      | Terraform resource                        |
 | -------------- | ----------------------------------------- |
@@ -54,15 +53,16 @@ terraform-capstone/
     app/                  aws_instance + templatefile user_data
 ```
 
-Build them bottom-up: networking first, then security, database, app -
-`terraform apply` each layer and `terraform plan` the next.
+- Build them bottom-up: networking first, then security, database, app - `terraform apply` each layer and
+  `terraform plan` the next.
 
 ---
 
 ## 03. Templates: user_data as a templatefile
 
-The app server installs itself at boot. Keep the script a template so
-values (DB endpoint, app port) are injected, not concatenated:
+- The app server installs itself at boot.
+- Keep the script a template so values (DB endpoint, app port) are injected, not
+  concatenated:
 
 ```hcl
 
@@ -90,11 +90,13 @@ resource "aws_instance" "app" {
 
 ## 04. Bootstrap, then switch to remote state
 
-1. Create the state bucket + lock table with a tiny bootstrap config
-   (lesson 17 did exactly this).
-2. Declare `backend "s3"` in `backend.tf` and
-   `terraform init -migrate-state`.
-3. From now on, every environment applies from CI (lesson 25) - not laptops.
+- 1.
+- Create the state bucket + lock table with a tiny bootstrap config (lesson 17 did exactly
+  this).
+- 2.
+- Declare `backend "s3"` in `backend.tf` and `terraform init -migrate-state`.
+- 3.
+- From now on, every environment applies from CI (lesson 25) - not laptops.
 
 ---
 
@@ -106,7 +108,7 @@ curl http://$(terraform output -raw app_public_ip)   # the Node.js app
 terraform plan -detailed-exitcode; echo $?           # 0 = no drift
 ```
 
-Then tear it all down - `terraform destroy` per layer, bootstrap bucket last.
+- Then tear it all down - `terraform destroy` per layer, bootstrap bucket last.
 
 ---
 

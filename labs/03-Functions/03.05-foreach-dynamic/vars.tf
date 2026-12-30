@@ -1,3 +1,4 @@
+# Supply the AWS region and map port strings to the CIDRs allowed on those ports.
 variable "AWS_REGION" {
   type    = string
   default = "eu-west-1"

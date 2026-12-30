@@ -1,3 +1,4 @@
+# Decode the adjacent YAML mapping; write its values as plain text, not HCL.
 locals {
   # The local file name to read
   yaml_file = "data.yaml"

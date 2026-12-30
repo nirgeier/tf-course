@@ -1,16 +1,14 @@
-Sometimes a resource is healthy in the real world but you want Terraform to
-**rebuild it from scratch** - after a bad manual change, a moved certificate,
-or a corrupted disk. This lab covers forcing replacement, the legacy `taint`
-workflow, and the modern `-replace` flag.
+- Sometimes a resource is healthy in the real world but you want Terraform to **rebuild it
+  from scratch** - after a bad manual change, a moved certificate, or a corrupted disk.
+- This lab covers forcing replacement, the legacy `taint` workflow, and the modern `-replace` flag.
 
-Official docs:
-<https://developer.hashicorp.com/terraform/cli/commands/apply#replace>
+- Official docs: <https://developer.hashicorp.com/terraform/cli/commands/apply#replace>
 
 ---
 
 ## 01. Mark a resource for replacement (legacy `taint`)
 
-Historically Terraform had dedicated commands:
+- Historically Terraform had dedicated commands:
 
 ```sh
 
@@ -37,8 +35,7 @@ terraform apply -replace="kubernetes_namespace.codewizard_namespace"
 terraform plan -replace="kubernetes_namespace.codewizard_namespace"
 ```
 
-`-replace` can be repeated, and also accepts an address with an index for
-`count`/`for_each` resources:
+- `-replace` can be repeated, and also accepts an address with an index for `count`/`for_each` resources:
 
 ```sh
 terraform apply -replace='local_file.counter_demo[1]'
@@ -48,10 +45,12 @@ terraform apply -replace='local_file.counter_demo[1]'
 
 ## 03. What happens during a replacement
 
-1. Terraform plans a **destroy + create** for that single resource.
-2. `create_before_destroy` (if set in the resource lifecycle) keeps the old
-   instance alive until the new one is ready.
-3. Dependents of the replaced resource are also re-evaluated.
+- 1.
+- Terraform plans a **destroy + create** for that single resource.
+- 2. `create_before_destroy` (if set in the resource lifecycle) keeps the old instance alive until the new one
+  is ready.
+- 3.
+- Dependents of the replaced resource are also re-evaluated.
 
 ---
 

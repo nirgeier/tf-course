@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# Apply the same file-count configuration in separate dev and prod workspaces.
+
 terraform init
 
 terraform workspace new dev

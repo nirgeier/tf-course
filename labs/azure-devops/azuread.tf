@@ -1,3 +1,6 @@
+# Look up an existing Entra application and illustrate adding a password to a
+# service principal. Check the configured ID against the provider schema; treat
+# any generated credential and state that records it as sensitive.
 data "azuread_application" "service_principal" {
   display_name = local.config.clientName
 }

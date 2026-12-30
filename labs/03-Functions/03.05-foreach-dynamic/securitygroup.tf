@@ -1,3 +1,4 @@
+# Generate one TCP ingress block per port, reusing its CIDR list unchanged.
 resource "aws_security_group" "example" {
   name = "example" # can use expressions here
 

@@ -1,0 +1,5 @@
+[
+  {"title": "Build a reusable Kubernetes module", "lessons": [1, 2, 3, 4]},
+  {"title": "Test and deploy", "lessons": [5, 6]},
+  {"title": "Publish and consume Registry releases", "lessons": [7, 8]}
+]

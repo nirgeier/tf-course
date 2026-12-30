@@ -1,3 +1,4 @@
+# Compare list and map values in terraform console; list1's numbers convert to strings.
 variable "list1" {
   type = list(string)
   default = [1, 10, 9, 101, 3]

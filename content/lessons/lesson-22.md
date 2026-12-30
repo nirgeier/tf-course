@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform login` / `terraform logout`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/login](https://developer.hashicorp.com/terraform/cli/commands/login)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/login](https://developer.hashicorp.com/terraform/cli/commands/login)
 
 #### Notes
 

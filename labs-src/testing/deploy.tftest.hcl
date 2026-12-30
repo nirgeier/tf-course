@@ -1,5 +1,7 @@
 # Native Terraform test scenarios (Terraform >= 1.6).
 # Run with:  terraform test -verbose
+# The first two runs check the default count and validation without creating
+# files; the explicit-count apply run writes files and checks the number output.
 
 run "defaults_create_two_files" {
   command = plan

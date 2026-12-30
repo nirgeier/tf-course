@@ -1,0 +1,14 @@
+[
+ {"id": 1, "lesson": 1, "title": "Guided Lab: Run your first unit", "details": "tasks/task-01.md"},
+ {"id": 2, "lesson": 2, "title": "Guided Lab: Trace a Terragrunt run", "details": "tasks/task-02.md"},
+ {"id": 3, "lesson": 3, "title": "Guided Lab: Inherit and inspect configuration", "details": "tasks/task-03.md"},
+ {"id": 4, "lesson": 4, "title": "Guided Lab: Wire two units together", "details": "tasks/task-04.md"},
+ {"id": 5, "lesson": 5, "title": "Guided Lab: Generate and run a stack", "details": "tasks/task-05.md"},
+ {"id": 6, "lesson": 6, "title": "Guided Lab: Inspect the environment blueprint", "details": "tasks/task-06.md"},
+ {"id": 7, "lesson": 7, "title": "Guided Lab: Promote and clean up an environment", "details": "tasks/task-07.md"},
+ {"id": 8, "lesson": 8, "title": "Guided Lab: Select targets safely", "details": "tasks/task-08.md"},
+ {"id": 9, "lesson": 9, "title": "Challenge: Design a reviewed pipeline", "details": "tasks/task-09.md"},
+ {"id": 10, "lesson": 10, "title": "Challenge: Diagnose a missing dependency", "details": "tasks/task-10.md"},
+ {"id": 11, "lesson": 11, "title": "Guided Lab: Try advanced recipes in a sandbox", "details": "tasks/task-11.md"},
+ {"id": 12, "lesson": 12, "title": "Guided Lab: Build isolated dev, staging, and prod", "details": "tasks/task-12.md"}
+]

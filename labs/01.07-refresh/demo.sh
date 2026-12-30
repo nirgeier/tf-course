@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Label the namespace outside Terraform, then use the legacy refresh command to write drift to state.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 

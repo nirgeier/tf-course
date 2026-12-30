@@ -1,3 +1,4 @@
+# Provide the AWS region and the project tags merged into the volume's tag map.
 variable "AWS_REGION" {
   type    = string
   default = "eu-west-1"

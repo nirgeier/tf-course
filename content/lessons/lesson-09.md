@@ -1,6 +1,6 @@
 ### Terraform CLI Docs - `terraform destroy`
 
-Docs: [https://www.terraform.io/docs/cli/commands/destroy.html](https://www.terraform.io/docs/cli/commands/destroy.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/destroy.html](https://www.terraform.io/docs/cli/commands/destroy.html)
 
 #### Notes
 

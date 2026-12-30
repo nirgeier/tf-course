@@ -1,4 +1,6 @@
 # Lesson 30 - Vault + Terraform: policies and auth methods.
+# Trace the scoped app token to the read/list policy, and compare permitted KV
+# paths with out-of-scope paths. The example passwords are dummy values.
 #
 # The root token is for your laptop only. A real consumer logs in with an
 # auth method, gets a scoped token, and can only do what its policy allows.

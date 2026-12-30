@@ -1,6 +1,6 @@
-This lab sets up everything you need for the rest of the course: Terraform itself,
-plus a local Kubernetes toolchain (minikube, kubectl, Helm) that the later labs use
-as a provider target - no cloud account required.
+- This lab sets up everything you need for the rest of the course: Terraform itself, plus a
+  local Kubernetes toolchain (kind, kubectl, Helm) that the later labs use as a provider
+  target - no cloud account required.
 
 ---
 
@@ -13,12 +13,12 @@ as a provider target - no cloud account required.
 
 ### Key Features
 
-- **Infrastructure as Code** - infrastructure is described using a high-level
-  configuration syntax with HCL files. Since HCL files are text, they can be
-  stored in SCM (Git), shared, reused and versioned.
+- **Infrastructure as Code** - infrastructure is described using a high-level configuration
+  syntax with HCL files.
+- Since HCL files are text, they can be stored in SCM (Git), shared, reused and versioned.
 - **Execution Plans** - `terraform plan` generates an execution plan (JSON).
-  It calculates the difference between the current state and the desired state
-  and describes exactly what Terraform will change, and in what order.
+- It calculates the difference between the current state and the desired state and describes
+  exactly what Terraform will change, and in what order.
 - **Resource Graph** - Terraform builds a graph of all your resources and
   executes changes to non-dependent resources in parallel.
   `terraform graph` outputs a DOT file you can render:
@@ -35,17 +35,27 @@ as a provider target - no cloud account required.
 - **Automation** - many changes can be made to definitions without writing
   additional code; common actions can be scripted.
 
+- Here is the big picture of how those pieces fit together: Terraform's CLI workflow, a
+  typical repository layout, core HCL blocks, and how the course builds up.
+
+![Terraform big picture - core workflow, typical repository layout, key HCL blocks, and course progression](../assets/terraform-big-picture.png)
+
 ---
 
 ## 01. Install
 
-### 01.01. Install minikube
+### 01.01. Install kind and kubectl
 
 ```sh
+curl -fsSL -o kind \
+  https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 \
+  && chmod +x kind \
+  && sudo install -m 0755 kind /usr/local/bin/kind
 
-curl -fsSL -o minikube \
-  https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 \
-  && chmod +x minikube
+curl -fsSL -o kubectl \
+  https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl \
+  && chmod +x kubectl \
+  && sudo install -m 0755 kubectl /usr/local/bin/kubectl
 ```
 
 ### 01.02. Install helm
@@ -60,10 +70,10 @@ curl -fsSL -o get_helm.sh \
 
 ### 01.03. Install Terraform
 
-Install Terraform for your OS as described in the official docs:
-<https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli>.
+- Install Terraform for your OS as described in the official docs:
+  <https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli>.
 
-On macOS the fastest route is a package manager:
+- On macOS the fastest route is a package manager:
 
 ```sh
 brew tap hashicorp/tap
@@ -72,7 +82,7 @@ brew install hashicorp/tap/terraform
 
 ### 01.04. The automated installer
 
-The full interactive installation (minikube + helm + Terraform) is scripted:
+- The full interactive installation (kind + kubectl + helm + Terraform) is scripted:
 
 ```sh
 ./labs/00-Setup/setup.sh
@@ -83,8 +93,12 @@ The full interactive installation (minikube + helm + Terraform) is scripted:
 ## 02. Verify installation
 
 ```sh
-# check minikube
-minikube status
+# check kind
+kind version
+kind get clusters
+
+# check kubectl
+kubectl version --client
 
 # Check helm
 helm version
@@ -96,10 +110,10 @@ kubectl
 terraform version
 ```
 
-Start the local cluster used by the Kubernetes labs later in the course:
+- Start the local cluster used by the Kubernetes labs later in the course:
 
 ```sh
-minikube start
+kind create cluster --name tf-course --image kindest/node:v1.37.0
 ```
 
 > **Tip**

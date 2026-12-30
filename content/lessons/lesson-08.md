@@ -1,12 +1,15 @@
 ### Terraform CLI Docs - `terraform apply`
 
-Docs: [https://www.terraform.io/docs/cli/commands/apply.html](https://www.terraform.io/docs/cli/commands/apply.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/apply.html](https://www.terraform.io/docs/cli/commands/apply.html)
 
 #### Notes
 
 - The `terraform apply` command **executes the actions** proposed in a Terraform plan.
 - The most straightforward way to use `terraform apply` is to run it without any arguments at all, in which case **it will automatically create a new execution plan** (as if you had run terraform plan) and then prompt you to approve that plan, before taking the indicated actions.
-- Another way to use `terraform apply` is to pass it the filename of a **(pre) saved plan file** you created earlier with terraform plan `-out=...`, **in which case Terraform will apply the changes** in the plan without any confirmation prompt. This two-step workflow is primarily intended for when running Terraform in automation.
+- Another way to use `terraform apply` is to pass it the filename of a **(pre) saved plan file** you
+  created earlier with terraform plan `-out=...`, **in which case Terraform will apply the
+  changes** in the plan without any confirmation prompt.
+- This two-step workflow is primarily intended for when running Terraform in automation.
 - We can save the output of the plan to file and to use it with the `apply` command.
 - In the default case, **with no saved plan file**, terraform apply creates its own plan of action, in the same way that terraform plan would, in other words if we don't execute `terraform plan` prior to terraform apply and pass the plan file, terraform will execute `terraform plan` in any case.
 
@@ -84,7 +87,7 @@ commands will detect it and remind you to do so if necessary.
 ### provider.tf
 provider "kubernetes" {
   config_path    = "~/.kube/config"
-  config_context = "minikube"
+  config_context = "kind-tf-course"
 }
 
 ### namespace.tf

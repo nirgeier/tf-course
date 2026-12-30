@@ -1,3 +1,5 @@
+# Only region is used by the shown provider. The key variables and legacy AMI map
+# are illustrative leftovers; do not fill unused variables with real secrets.
 variable "access_key" {}
 variable "secret_key" {}
 variable "region" {

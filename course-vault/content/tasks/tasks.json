@@ -1,0 +1,9 @@
+[
+  {"id": 1, "lesson": 1, "title": "Check a local Vault server", "details": "tasks/task-01.md"},
+  {"id": 2, "lesson": 2, "title": "Recover a KV version", "details": "tasks/task-02.md"},
+  {"id": 3, "lesson": 3, "title": "Verify a read-only policy", "details": "tasks/task-03.md"},
+  {"id": 4, "lesson": 4, "title": "Observe token expiry", "details": "tasks/task-04.md"},
+  {"id": 5, "lesson": 5, "title": "Rewrap ciphertext", "details": "tasks/task-05.md"},
+  {"id": 6, "lesson": 6, "title": "Design an operational recovery drill", "details": "tasks/task-06.md"},
+  {"id": 7, "lesson": 7, "title": "Prove the application secret lifecycle", "details": "tasks/task-07.md"}
+]

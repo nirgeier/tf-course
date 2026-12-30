@@ -96,44 +96,55 @@
   "lessons": [
    38,
    39,
-   40
+   40,
+   41
   ]
  },
  {
   "id": 11,
   "title": "Capstone Project",
   "lessons": [
-   41
+   42
   ]
  },
  {
   "id": 12,
   "title": "Packer & Terraformer",
   "lessons": [
-   42,
-   43
+   43,
+   44,
+   45
   ]
  },
  {
   "id": 13,
   "title": "Secrets Management with Vault",
   "lessons": [
-   44
+   46,
+   47
   ]
  },
  {
   "id": 14,
+  "title": "Advanced Orchestration: Terragrunt & Consul",
+  "lessons": [
+   48,
+   49
+  ]
+ },
+ {
+  "id": 15,
   "title": "AWS Emulator Labs",
   "lessons": [
-   45,
-   46,
-   47,
-   48,
-   49,
    50,
    51,
    52,
-   53
+   53,
+   54,
+   55,
+   56,
+   57,
+   58
   ]
  }
 ]

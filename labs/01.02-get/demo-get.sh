@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Download the Consul module into the playground without provisioning resources.
+
 set -x
 
 # Create the playground folder

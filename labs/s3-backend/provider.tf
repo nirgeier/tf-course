@@ -1,3 +1,5 @@
+# This historical AWS provider pin and module-supplied credentials illustrate
+# wiring only. Do not replace the placeholders with real secrets in source.
 ###
 ### Declare the required providers and the versions
 ###

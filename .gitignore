@@ -3,6 +3,17 @@
 .site-build.tmp/
 .site-old.tmp/
 .site-build.lock
+/site/course-terragrunt/
+/site/terraform-course/
+/site/course-packer/
+/course-terragrunt/site/
+/course-packer/site/
+/site/course-vault/
+/site/course-consul/
+/course-vault/site/
+/course-consul/site/
+/site/course-modules/
+/course-modules/site/
 .emulator-test/terraform.tfstate*
 __pycache__/
 *.pyc

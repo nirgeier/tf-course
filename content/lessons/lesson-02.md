@@ -1,6 +1,6 @@
 ## Terraform CLI docs - `terraform version`
 
-Docs: [https://developer.hashicorp.com/terraform/cli/commands/version](https://developer.hashicorp.com/terraform/cli/commands/version)
+- Docs: [https://developer.hashicorp.com/terraform/cli/commands/version](https://developer.hashicorp.com/terraform/cli/commands/version)
 
 #### Notes
 

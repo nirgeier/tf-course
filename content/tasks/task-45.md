@@ -10,7 +10,7 @@
    
   #### 1. Create K8S cluster
   - Create **any** K8S cluster 
-    - If you are working on google console you can use minikube - simply by running the command (**minikube start**)
+    - If you are working on Google Cloud Console with Docker and kind installed, run **kind create cluster --name tf-course --image kindest/node:v1.37.0**
     - You can also use any other K8S cluster for those task (Rancher, K3S, Kind etc)
 
   #### 2. Terraform 

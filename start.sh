@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Start the Terraform course site.
+# Start the DevOps course catalog and workshops.
 #
-# Default: serves the standalone Terraform Workshop static site (site/),
-# built from this course's content by build-site.py - the same look as
-# https://devops-courses.vercel.app/terraform-labs.
+# Default: serves the static course catalog from site/.
 #
 # Usage:
 #   ./start.sh                 # static site on :3000
@@ -42,35 +40,57 @@ rebuild() {
     return 0
   fi
   touch "$COURSE_DIR/site/.rebuilding" 2>/dev/null || true
-  if ! python3 "$COURSE_DIR/build-site.py"; then
-    log "rebuild failed - keeping the previous site"
-  fi
+  local status=0
+  python3 "$COURSE_DIR/build-site.py" || status=$?
   rm -f "$COURSE_DIR/site/.rebuilding" 2>/dev/null || true
+  return "$status"
 }
 
-# ---- static Terraform Workshop site (default) -----------------------------
+# ---- static course catalog (default) ---------------------------------------
 if [[ "$MODE" == "static" ]]; then
   command -v python3 >/dev/null || fail "python3 not found"
 
-  if [[ "$REBUILD" == "1" || ! -f "$COURSE_DIR/site/index.html" ]]; then
+  if [[ "$REBUILD" == "1" || ! -f "$COURSE_DIR/site/index.html" ||
+        ! -f "$COURSE_DIR/site/setup.html" ||
+        ! -f "$COURSE_DIR/site/terraform-course/index.html" ||
+        ! -f "$COURSE_DIR/site/course-terragrunt/index.html" ||
+        ! -f "$COURSE_DIR/site/course-packer/index.html" ||
+        ! -f "$COURSE_DIR/site/course-vault/index.html" ||
+        ! -f "$COURSE_DIR/site/course-consul/index.html" ||
+        ! -f "$COURSE_DIR/site/course-modules/index.html" ]]; then
     log "building static site from content..."
-    rebuild
+    rebuild || fail "site build failed"
   fi
 
   if [[ "$WATCH" == "1" ]]; then
+    sources=(
+      "$COURSE_DIR/content" "$COURSE_DIR/build-site.py" "$COURSE_DIR/chapters.json"
+      "$COURSE_DIR/assets/codewizard.css" "$COURSE_DIR/setup-gcp.sh"
+      "$COURSE_DIR/course-terragrunt/content" "$COURSE_DIR/course-terragrunt/chapters.json"
+      "$COURSE_DIR/course-terragrunt/labs"
+      "$COURSE_DIR/course-packer/content" "$COURSE_DIR/course-packer/chapters.json"
+      "$COURSE_DIR/course-packer/labs"
+      "$COURSE_DIR/course-vault/content" "$COURSE_DIR/course-vault/chapters.json"
+      "$COURSE_DIR/course-vault/labs"
+      "$COURSE_DIR/course-consul/content" "$COURSE_DIR/course-consul/chapters.json"
+      "$COURSE_DIR/course-consul/labs"
+      "$COURSE_DIR/course-modules/content" "$COURSE_DIR/course-modules/chapters.json"
+      "$COURSE_DIR/course-modules/labs"
+    )
     if command -v watchmedo >/dev/null; then
-      log "watching content/ + build-site.py for changes (nodemon-style)..."
+      log "watching all courses for changes (nodemon-style)..."
       exec watchmedo shell-command \
-        --patterns="*.md;*.json;*.py" \
+        --patterns="*.md;*.json;*.py;*.css;*.hcl;*.tf;*.sh;*.yaml;*.png;*.jpg;*.jpeg;*.svg;*.webp" \
+        --ignore-patterns="*/.*" \
         --recursive \
         --command "echo '[tf-course] change detected -> rebuilding site'; python3 '$COURSE_DIR/build-site.py' || echo '[tf-course] rebuild failed - keeping previous site'" \
         --ignore-directories \
-        "$COURSE_DIR/content" "$COURSE_DIR/build-site.py" "$COURSE_DIR/chapters.json" &
+        "${sources[@]}" &
       WATCH_PID=$!
       trap 'kill $WATCH_PID 2>/dev/null' EXIT INT TERM
     elif command -v fswatch >/dev/null; then
       log "watching with fswatch (nodemon-style)..."
-      ( fswatch -o -r "$COURSE_DIR/content" "$COURSE_DIR/build-site.py" "$COURSE_DIR/chapters.json" \
+      ( fswatch -o -r --exclude '/\.' --exclude '\.tfstate.*$' "${sources[@]}" \
         | while read -r _; do
             log "change detected -> rebuilding site"
             python3 "$COURSE_DIR/build-site.py" || log "rebuild failed - keeping the previous site"
@@ -80,8 +100,9 @@ if [[ "$MODE" == "static" ]]; then
     else
       log "no watcher found (install watchmedo/fswatch) - polling every 3s instead"
       ( last=""; while true; do
-          cur="$(find "$COURSE_DIR/content" "$COURSE_DIR/build-site.py" "$COURSE_DIR/chapters.json" \
-                 -type f -newer "$COURSE_DIR/site/index.html" 2>/dev/null | head -1)"
+          cur="$(find "${sources[@]}" -type d -name '.*' -prune -o \
+                 -type f ! -name '.*' ! -name '*.tfstate*' -newer "$COURSE_DIR/site/index.html" \
+                 -print -quit)"
           if [[ -n "$cur" && "$cur" != "$last" ]]; then
             last="$cur"
             log "change detected -> rebuilding site"

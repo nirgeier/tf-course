@@ -1,3 +1,4 @@
+# Decode the adjacent JSON object into one local file per key, with the value as its body.
 ###
 ### data.yaml
 ### 

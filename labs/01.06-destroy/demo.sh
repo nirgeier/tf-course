@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Recreate the demo namespace and preview its destruction; the final plan does not delete it.
+
 # Create the playground folder
 source $(git rev-parse --show-toplevel)/scripts/createPlaygroundFodler.sh
 

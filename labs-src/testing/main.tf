@@ -1,5 +1,7 @@
 # Practice configuration for the Testing lab (lesson 24).
 # A tiny local setup so `terraform test` needs no cloud account.
+# number_of_files drives count; file_count reports that count as a number.
+# Use a writable, isolated directory because apply tests write into path.cwd.
 
 terraform {
   required_version = ">= 1.6.0"

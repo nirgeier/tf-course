@@ -1,20 +1,23 @@
-Packer is HashiCorp's machine-image builder - the sibling of Terraform for
-the other half of "build once, deploy many": Terraform creates the
-infrastructure, Packer bakes the image that infrastructure runs (a Docker
-image, an AWS AMI, a VM image). Instead of configuring a server after it
-boots, you build an immutable artifact once and stamp out identical copies.
+- Packer is HashiCorp's machine-image builder - the sibling of Terraform for the other half
+  of "build once, deploy many": Terraform creates the infrastructure, Packer bakes the image
+  that infrastructure runs (a Docker image, an AWS AMI, a VM image).
+- Instead of configuring a server after it boots, you build an immutable artifact once and
+  stamp out identical copies.
 
-Packer uses the same HCL2 language as Terraform (`*.pkr.hcl` templates), and
-the commands line up one to one:
+- Packer uses the same HCL2 language as Terraform (`*.pkr.hcl` templates), and the commands line up
+  one to one:
 
 | Terraform            | Packer            |
 | -------------------- | ----------------- |
-| `terraform init`     | `packer init`     |
+| `terraform init`     | `packer init .`   |
 | `terraform fmt`      | `packer fmt`      |
 | `terraform validate` | `packer validate` |
 | `terraform apply`    | `packer build`    |
 
-Install it first (the labs assume the HashiCorp tap):
+- Unlike `terraform init`, `packer init` requires an explicit template path
+  such as `.`, even when the template is in the current directory.
+
+- Install it first (the labs assume the HashiCorp tap):
 
 ```sh
 brew tap hashicorp/tap
@@ -22,15 +25,16 @@ brew install hashicorp/tap/packer
 
 ```
 
-Every template in this lab has the same three blocks:
+- Every template in this lab has the same three blocks:
 
 - `packer { required_plugins { ... } }` - the plugins to install, like `required_providers`.
-- `source "<builder>" "<name>" { ... }` - what to build. These labs use the `docker` builder.
+- `source "<builder>" "<name>" { ... }` - what to build.
+- These labs use the `docker` builder.
 - `build { sources = [...] }` - what to run, plus optional post-processors.
 
 ## 01. Basic: build an alpine Docker image
 
-From `labs/11-Packer/01-Basic/packer_tutorial/docker-alpine.pkr.hcl`:
+- From `labs/11-Packer/01-Basic/packer_tutorial/docker-alpine.pkr.hcl`:
 
 ```hcl
 packer {
@@ -53,10 +57,9 @@ build {
 }
 ```
 
-`commit = true` tells the builder to commit the container as a new image
-instead of throwing it away.
+- `commit = true` tells the builder to commit the container as a new image instead of throwing it away.
 
-Run it:
+- Run it:
 
 ```sh
 cd labs/11-Packer/01-Basic/packer_tutorial
@@ -69,9 +72,7 @@ docker images | grep -i alpine
 
 ## 02. Customising the image: Dockerfile-style changes
 
-`labs/11-Packer/02-Dockerfile/packer_docker_tutorial/docker.pkr.hcl` starts
-from `ubuntu` and applies `changes` - the same instructions a Dockerfile
-would have:
+- `labs/11-Packer/02-Dockerfile/packer_docker_tutorial/docker.pkr.hcl` starts from `ubuntu` and applies `changes` - the same instructions a Dockerfile would have:
 
 ```hcl
 source "docker" "custom" {
@@ -97,9 +98,9 @@ build {
 }
 ```
 
-The `docker-tag` post-processor names and tags the resulting image - this is
-how a build plugs into a registry pipeline (`docker push` the tagged image,
-then reference it from Kubernetes or Terraform).
+- The `docker-tag` post-processor names and tags the resulting image - this is how a build plugs
+  into a registry pipeline (`docker push` the tagged image, then reference it from Kubernetes or
+  Terraform).
 
 ```sh
 cd labs/11-Packer/02-Dockerfile/packer_docker_tutorial
@@ -109,8 +110,7 @@ docker images | grep packer
 
 ## 03. A real-world image: nginx
 
-The last lab builds a runnable nginx image with the full set of image
-metadata:
+- The last lab builds a runnable nginx image with the full set of image metadata:
 
 ```hcl
 source "docker" "custom" {
@@ -130,8 +130,8 @@ source "docker" "custom" {
 }
 ```
 
-Compare it with the Dockerfile reference: every entry maps to one Dockerfile
-instruction, and `docker inspect` on the result shows the same metadata.
+- Compare it with the Dockerfile reference: every entry maps to one Dockerfile instruction,
+  and `docker inspect` on the result shows the same metadata.
 
 ```sh
 cd labs/11-Packer/03-Nginx/packer_docker_tutorial
@@ -141,17 +141,19 @@ docker run --rm -p 8080:80 <image>   # then open http://localhost:8080
 
 ## 04. Where Packer fits with Terraform
 
-The two tools split the lifecycle:
+- The two tools split the lifecycle:
 
-1. **Packer** builds and versions the image (`nginx:1.0`, `app:2026-01`).
-2. **Terraform** references that image - a Kubernetes deployment
-   (`image = "app:2026-01"`), an EC2 instance (`ami = "ami-..."`), a Helm
-   chart value.
-3. A change to the image becomes a new version, and Terraform rolls it out
-   exactly like any other attribute change - plan, review, apply.
+- 1.
+- **Packer** builds and versions the image (`nginx:1.0`, `app:2026-01`).
+- 2.
+- **Terraform** references that image - a Kubernetes deployment (`image = "app:2026-01"`), an EC2 instance
+  (`ami = "ami-..."`), a Helm chart value.
+- 3.
+- A change to the image becomes a new version, and Terraform rolls it out exactly like any
+  other attribute change - plan, review, apply.
 
-This is the immutable-infrastructure pattern: you never patch a running
-server, you rebuild the image and replace it.
+- This is the immutable-infrastructure pattern: you never patch a running server, you
+  rebuild the image and replace it.
 
 ## 05. Cleanup
 

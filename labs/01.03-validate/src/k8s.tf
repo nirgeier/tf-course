@@ -1,3 +1,4 @@
+# Provider-only validation baseline; initialize the pinned plugin before running terraform validate.
 ##
 ## Valid tf file
 ##

@@ -1,3 +1,5 @@
+# Illustrative outputs only. Resolve their names against the active resource
+# labels in backend.tf before enabling them in a sandbox copy.
 # output "s3_bucket_arn" {
 #   value       = aws_s3_bucket.terraform_state.arn
 #   description = "The ARN of the S3 bucket"

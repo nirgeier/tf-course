@@ -3,7 +3,7 @@
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
   - Lab files: <https://github.com/nirgeier/TerraformLabs/blob/main/Labs/10-Getting-Started-Helm-Chart>
-  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
+  - Use an isolated lab environment (kind or a sandbox account) before touching real systems.
 
 ## Scope
   - Preface

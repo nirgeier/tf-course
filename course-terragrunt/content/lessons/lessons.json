@@ -1,0 +1,98 @@
+[
+ {
+  "id": 1,
+  "title": "Terragrunt Overview and First Run",
+  "summary": "Learn when to use Terragrunt, install it, and run a single unit without cloud credentials.",
+  "file": "lessons/lesson-01.md",
+  "status": "published",
+  "chapter": 1
+ },
+ {
+  "id": 2,
+  "title": "Architecture and Configuration Flow",
+  "summary": "Understand modules, units, stacks and catalogs, then trace real inputs, dependencies, generated files and state.",
+  "file": "lessons/lesson-02.md",
+  "status": "published",
+  "chapter": 2
+ },
+ {
+  "id": 3,
+  "title": "HCL Blocks, Attributes and State",
+  "summary": "Share a backend and generated files, compose includes, and pass typed inputs to a module.",
+  "file": "lessons/lesson-03.md",
+  "status": "published",
+  "chapter": 3
+ },
+ {
+  "id": 4,
+  "title": "Units, Modules and Dependencies",
+  "summary": "Use a module twice with independent state, then pass its outputs through a dependency.",
+  "file": "lessons/lesson-04.md",
+  "status": "published",
+  "chapter": 4
+ },
+ {
+  "id": 5,
+  "title": "Implicit and Explicit Stacks",
+  "summary": "Generate, run, and clean a stack. Learn how catalogs, nested stacks, values, and autoinclude fit together.",
+  "file": "lessons/lesson-05.md",
+  "status": "published",
+  "chapter": 5
+ },
+ {
+  "id": 6,
+  "title": "Design Three Kubernetes Environments",
+  "summary": "Trace environment settings through stack expansion, generated units, state and Kubernetes resources.",
+  "file": "lessons/lesson-06.md",
+  "status": "published",
+  "chapter": 6
+ },
+ {
+  "id": 7,
+  "title": "Kubernetes Mini-Project: Dev, Staging and Prod",
+  "summary": "Follow one guide from a clean download to three working applications, a staging-only update, and cleanup.",
+  "file": "../labs/kubernetes/README.md",
+  "status": "published",
+  "chapter": 6
+ },
+ {
+  "id": 8,
+  "title": "Advanced CLI, Filters and Run Queue",
+  "summary": "Preview scope, traverse dependencies, tune parallelism, and inspect or save the results of a run.",
+  "file": "lessons/lesson-08.md",
+  "status": "published",
+  "chapter": 7
+ },
+ {
+  "id": 9,
+  "title": "Team Workflows, Guardrails and CI/CD",
+  "summary": "Move from local state to a team workflow with locking, pinned sources, scoped plans, and approval gates.",
+  "file": "lessons/lesson-09.md",
+  "status": "published",
+  "chapter": 7
+ },
+ {
+  "id": 10,
+  "title": "Tips, Troubleshooting and Feature Reference",
+  "summary": "Diagnose common failures, learn when to use advanced features, and migrate older Terragrunt configurations.",
+  "file": "lessons/lesson-10.md",
+  "status": "published",
+  "chapter": 7
+ },
+ {
+  "id": 11,
+  "title": "Catalogs and Advanced HCL Recipes",
+  "summary": "Scaffold a unit, use order-only dependencies, and try typed values, JSON inputs and producer-side mocks.",
+  "file": "lessons/lesson-11.md",
+  "status": "published",
+  "chapter": 7
+ },
+ {
+  "id": 12,
+  "title": "How to Work with Multiple Environments",
+  "summary": "Build isolated dev, staging, and prod with env.hcl, directory-per-environment layouts, state isolation, and explicit stack expansion.",
+  "file": "lessons/lesson-12.md",
+  "status": "published",
+  "chapter": 8
+ }
+]

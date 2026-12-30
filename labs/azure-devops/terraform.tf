@@ -1,3 +1,6 @@
+# These legacy provider pins accompany a pre-existing Azure Storage backend.
+# Verify the account, container and isolated state key before initialization;
+# setting the backend does not create them.
 terraform {
   required_providers {
     azuredevops = {

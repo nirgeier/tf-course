@@ -3,7 +3,7 @@
 ## Before you start
   - Work through the lesson material - every step comes from the TerraformLabs lab.
   - Lab files: <https://developer.hashicorp.com/terraform/language/state/workspaces>
-  - Use an isolated lab environment (minikube or a sandbox account) before touching real systems.
+  - Use an isolated lab environment (kind or a sandbox account) before touching real systems.
 
 ## Scope
   - Option A - separate directories + shared modules

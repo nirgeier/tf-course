@@ -1,6 +1,6 @@
 ### Terraform CLI Docs - `terraform get`
 
-Docs: [https://www.terraform.io/cli/commands/get](https://www.terraform.io/cli/commands/get)
+- Docs: [https://www.terraform.io/cli/commands/get](https://www.terraform.io/cli/commands/get)
 
 #### Notes
 

@@ -1,0 +1,9 @@
+# Never publish local cluster credentials, provider caches, state, or plan files.
+.kube/
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log

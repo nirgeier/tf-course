@@ -1,15 +1,14 @@
-`terraform graph` produces a visual representation of your Terraform
-configuration - the **resource graph** Terraform uses to decide what to
-create, update and destroy, and in what order.
+- `terraform graph` produces a visual representation of your Terraform configuration - the **resource
+  graph** Terraform uses to decide what to create, update and destroy, and in what order.
 
-Official docs: <https://developer.hashicorp.com/terraform/cli/commands/graph>
+- Official docs: <https://developer.hashicorp.com/terraform/cli/commands/graph>
 
 ---
 
 ## 01. Generate the graph
 
-Terraform outputs the graph in [DOT](https://graphviz.org/doc/info/lang.html)
-format. Render it to an image with Graphviz:
+- Terraform outputs the graph in [DOT](https://graphviz.org/doc/info/lang.html) format.
+- Render it to an image with Graphviz:
 
 ```sh
 
@@ -21,7 +20,7 @@ terraform graph | dot -Tsvg > graph.svg
 open graph.svg        # macOS
 ```
 
-Other useful outputs:
+- Other useful outputs:
 
 ```sh
 # only the resources (drop the module nodes)

@@ -1,3 +1,4 @@
+# Build a map keyed by list position; each key names a local file and its value fills the file.
 locals {
 
   file_names = ["aa", "b", "c", "a"]

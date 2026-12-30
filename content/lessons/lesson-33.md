@@ -4,9 +4,9 @@
 
 ### 01. Getting started
 
-- For this part we will be using minikube
-- If you don't have minikube installed, got back to the first lab.
-- Start minikube: `minikube start --driver=virtualbox`
+- For this part we will be using kind
+- If you don't have kind installed, go back to the first lab.
+- Start the cluster if needed: `kind create cluster --name tf-course --image kindest/node:v1.37.0`
 
 ### 02. Terraform module
 
@@ -15,7 +15,9 @@
 - `Terraform Modules` stores information and can execute the action you need to complete.
 - `Terraform Modules` are defined in Terraform Files.
   - Terraform files always end in the file extension `.tf`.
-- Usually we will have `main.tf` file which is the root of the terraform module, but its not mandatory, we can also split our files into separate multiple files. Terraform will auto pick them up.
+- Usually we will have `main.tf` file which is the root of the terraform module, but its not
+  mandatory, we can also split our files into separate multiple files.
+- Terraform will auto pick them up.
 
 ### 03. Your first Terraform module
 
@@ -37,9 +39,9 @@ touch main.rf
 
 - In order to work with terraform you need to setup a [`provider`](https://registry.terraform.io/browse/providers).
 - Providers are the implementation of Terraform to the desired API
-- In this demo we will be using `Kubernetes` as our provider and `minikube` as our cluster
+- In this demo we will be using `Kubernetes` as our provider and `kind` as our cluster
 
-Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs)
+- Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs)
 
 - The provider always first tries to load a config file from a given location when `config_path` or `config_paths` (or their equivalent environment variables) are set.
 - Depending on whether you have a current context set this may require `config_context_auth_info` and/or `config_context_cluster `and/or `config_context`.
@@ -47,9 +49,9 @@ Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs]
   ```hcl
   # Add the kubernetes provider
   provider "kubernetes" {
-    # Set the minikbue context
-    # Tell Terraform that we are running our cluster under Minikube.
-    config_context_cluster = "minikube"
+    # Set the kind context
+    # Tell Terraform that we are running our cluster under kind.
+    config_context_cluster = "kind-tf-course"
 
     # Set the path to the kubeconfig
     config_path = "~/.kube/config"
@@ -62,7 +64,7 @@ Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs]
 - `Resource` describes one or more infrastructure objects, such as virtual networks, compute instances etc.
 - Lets add k8s namespace resource
 
-Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)
+- Docs: [https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace)
 
 ```hcl
 resource "kubernetes_namespace" "tf_namespace_advanced" {

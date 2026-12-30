@@ -4,11 +4,11 @@ A ready-to-run starter configuration in the structure the course recommends
 (Module 2 of the syllabus): one file per concern, inputs in `variables.tf`,
 outputs in `outputs.tf`, shared values in `modules/globals`.
 
-It targets the **Kubernetes provider against minikube**, so you can run it
+It targets the **Kubernetes provider against a kind cluster**, so you can run it
 with no cloud account:
 
 ```sh
-minikube start
+kind create cluster --name tf-course --image kindest/node:v1.37.0
 kubectl proxy --port=34567 --address='0.0.0.0' --accept-hosts='^.*' &
 
 cd templates

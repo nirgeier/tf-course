@@ -1,3 +1,4 @@
+# Pair names with contents by position, then write one local file per resulting map entry.
 locals {
   names_obj = {
     name1 = {

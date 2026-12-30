@@ -9,10 +9,12 @@ the commands line up one to one:
 
 | Terraform            | Packer            |
 | -------------------- | ----------------- |
-| `terraform init`     | `packer init`     |
+| `terraform init`     | `packer init .`   |
 | `terraform fmt`      | `packer fmt`      |
 | `terraform validate` | `packer validate` |
 | `terraform apply`    | `packer build`    |
+
+Unlike `terraform init`, `packer init` requires an explicit template path such as `.`, even when the template is in the current directory.
 
 Install it first (the labs assume the HashiCorp tap):
 

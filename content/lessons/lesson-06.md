@@ -1,6 +1,6 @@
 ### Terraform CLI Docs - `terraform validate`
 
-Docs: [https://www.terraform.io/docs/cli/commands/validate.html](https://www.terraform.io/docs/cli/commands/validate.html)
+- Docs: [https://www.terraform.io/docs/cli/commands/validate.html](https://www.terraform.io/docs/cli/commands/validate.html)
 
 #### Notes
 
@@ -25,7 +25,7 @@ Docs: [https://www.terraform.io/docs/cli/commands/validate.html](https://www.ter
 
 - `terraform validate -json` will print out validation in a json format
 
-  Docs: [https://www.terraform.io/docs/cli/commands/validate.html#json-output-format](https://www.terraform.io/docs/cli/commands/validate.html#json-output-format)
+- Docs: [https://www.terraform.io/docs/cli/commands/validate.html#json-output-format](https://www.terraform.io/docs/cli/commands/validate.html#json-output-format)
 
   ```sh
   $ terraform validate -json
